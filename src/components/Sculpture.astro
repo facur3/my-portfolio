@@ -1,0 +1,33 @@
+<figure class="art">
+  <img
+    class="poster"
+    src="/knot.webp"
+    alt=""
+    width="901"
+    height="901"
+    fetchpriority="high"
+  />
+  <canvas hidden aria-hidden="true"></canvas>
+  <figcaption class="mono" hidden>
+    <button aria-label="Rotate sculpture">⟳ &nbsp; Drag to rotate</button>
+  </figcaption>
+</figure>
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>(".art canvas")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const conn = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection;
+  if (!reduced.matches && !conn?.saveData) {
+    const context = canvas.getContext("webgl2", {
+      alpha: true,
+      antialias: true,
+    });
+    if (context)
+      import("../sculpture")
+        .then(({ mount }) => mount(canvas, context, reduced))
+        .catch(() => {
+          canvas.hidden = true;
+        });
+  }
+</script>

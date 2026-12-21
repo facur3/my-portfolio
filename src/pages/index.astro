@@ -1,110 +1,104 @@
 ---
-import Hero from "../components/Hero.astro";
-import Experience from "../components/Experience.astro";
-import Projects from "../components/Projects.astro";
-import Skills from "../components/Skills.astro";
 import Layout from "../layouts/Layout.astro";
-import About from "../components/AboutMe.astro";
-import ContactForm from "../components/ContactForm.astro";
+import Hero from "../components/Hero.astro";
+import Work from "../components/Work.astro";
+import Posts from "../components/Posts.astro";
+import { Image } from "astro:assets";
+import portrait from "../assets/images/yo.jpeg";
 ---
 
-<Layout title="Facundo Rossi | System Analyst">
-  <!-- Hero Section -->
-  <section id="top" class="w-full min-h-screen snap-start snap-always shrink-0">
-    <Hero />
-  </section>
-
-  <!-- Skills Section -->
-  <section
-    id="skills"
-    class="w-full snap-start snap-always shrink-0 flex flex-col justify-center py-10"
-  >
-    <div class="mb-12 text-center">
-      <h2
-        class="text-2xl md:text-5xl font-bold text-zinc-900 dark:text-white mb-6"
-      >
-        Technical Arsenal
+<Layout title="Facundo Rossi — Operations & Data Analyst | Software Projects">
+  <Hero />
+  <Work />
+  <section class="wrap section split" id="experience">
+    <div id="about-me">
+      <div class="mono">02 / Background</div>
+      <h2 class="display">
+        About <em>me</em>
       </h2>
-      <p class="text-zinc-600 dark:text-zinc-400 text-lg max-w-2xl mx-auto">
-        Mastery of modern tools to build robust and scalable solutions.
+      <Image src={portrait} width={184} alt="Facundo Rossi" class="portrait" />
+      <p>
+        I'm studying Systems Analysis at the University of Buenos Aires (FIUBA).
+        My first systems project started with a paper inventory book at a
+        hardware store.
       </p>
     </div>
-    <Skills />
-  </section>
-
-  <!-- Experience Section -->
-  <section
-    id="experience"
-    class="w-full snap-start snap-always shrink-0 flex flex-col justify-center py-10"
-  >
-    <div class="mb-12 text-center">
-      <h2
-        class="text-3xl md:text-5xl font-bold text-zinc-900 dark:text-white mb-6"
-      >
-        Professional Experience
-      </h2>
-      <p class="text-zinc-600 dark:text-zinc-400 text-lg max-w-2xl mx-auto">
-        Proven track record in agile environments and high-impact projects.
-      </p>
-    </div>
-    <Experience />
-  </section>
-
-  <!-- Projects Section -->
-  <section
-    id="projects"
-    class="w-full snap-start snap-always shrink-0 flex flex-col justify-center py-10"
-  >
-    <div class="mb-12 text-center">
-      <h2
-        class="text-3xl md:text-5xl font-bold text-zinc-900 dark:text-white mb-6"
-      >
-        Featured Projects
-      </h2>
-      <p class="text-zinc-600 dark:text-zinc-400 text-lg max-w-2xl mx-auto">
-        A selection of technical solutions solving real-world problems.
-      </p>
-    </div>
-    <Projects />
-  </section>
-
-  <!-- About Me Section -->
-  <section
-    id="about-me"
-    class="w-full snap-start snap-always shrink-0 flex flex-col items-center justify-center py-10"
-  >
-    <div class="mb-12 text-center">
-      <h2
-        class="text-3xl md:text-5xl font-bold text-zinc-900 dark:text-white mb-6"
-      >
-        About Me
-      </h2>
-      <p class="text-zinc-600 dark:text-zinc-400 text-lg max-w-2xl mx-auto">
-        A glimpse into my journey and professional focus.
-      </p>
-    </div>
-    <div class="w-full">
-      <About />
-    </div>
-  </section>
-
-  <!-- Contact Section-->
-  <section
-    id="contact"
-    class="h-screen w-full snap-start snap-always shrink-0 flex items-center justify-center"
-  >
-    <div
-      class="w-full max-w-lg mx-auto bg-white/80 dark:bg-zinc-900/50 backdrop-blur-md p-8 md:p-12 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl"
-    >
-      <div class="text-center mb-10">
-        <h2 class="text-4xl font-bold text-zinc-900 dark:text-white mb-4">
-          Contact Me
-        </h2>
-        <p class="text-zinc-600 dark:text-zinc-400">
-          Have a project in mind? Let's talk.
+    <div>
+      <article>
+        <div class="mono">Feb 2026 — Present</div>
+        <h3>Pro Global</h3>
+        <b>Back Office Analyst · BDX USA</b>
+        <p>
+          I check insurance and reinsurance records, investigate discrepancies
+          in claims data and work with teams in the US and UK to resolve
+          reporting issues.
         </p>
-      </div>
-      <ContactForm action="https://formspree.io/f/mqaeldol" />
+      </article>
+      <article>
+        <div class="mono">Jan 2023 — Jan 2026</div>
+        <h3>Ferretería Los Hermanos</h3>
+        <b>Operations & Inventory Analyst</b>
+        <p>
+          I moved inventory tracking from paper to digital records, managed
+          supplier relationships and reduced restocking time by 30%.
+        </p>
+      </article>
+      <article id="skills">
+        <h3>Skills in practice</h3>
+        <dl>
+          {[
+            ["Data analysis", "Excel, SQL, Python"],
+            ["Web & mobile", "TypeScript, React, Expo, Astro"],
+            ["Backend", "Node.js, Express, MongoDB, SQLite"],
+            ["Languages", "Spanish and English"],
+          ].map(([area, tools]) => (
+            <div>
+              <dt>{area}</dt>
+              <dd>{tools}</dd>
+            </div>
+          ))}
+        </dl>
+      </article>
     </div>
+  </section>
+  <section class="wrap section">
+    <div class="mono">03 / Blog</div>
+    <div class="row">
+      <h2 class="display">
+        Field <em>notes</em>
+      </h2>
+      <a class="line" href="/blog/">
+        All posts ↗︎
+      </a>
+    </div>
+    <Posts limit={3} />
+  </section>
+  <section class="wrap section split" id="contact">
+    <div>
+      <div class="mono">04 / Contact</div>
+      <h2 class="display">
+        Let’s <em>talk.</em>
+      </h2>
+      <p>
+        Have a role or a project in mind? Send me a note in English or Spanish.
+      </p>
+      <a class="line" href="mailto:facurossi33@gmail.com">
+        facurossi33@gmail.com ↗︎
+      </a>
+    </div>
+    <form method="post" action="https://formspree.io/f/mqaeldol">
+      <label>
+        Name
+        <input autocomplete="name" name="name" required />
+      </label>
+      <label>
+        Email
+        <input autocomplete="email" type="email" name="email" required />
+      </label>
+      <label>
+        Message<textarea name="message" rows="3" required></textarea>
+      </label>
+      <button class="primary">Send message ↗︎</button>
+    </form>
   </section>
 </Layout>
