@@ -1,6 +1,6 @@
 ---
-title: "From Data Scraping to Interactive Tools: Building the Prospecting Calculator"
-description: "How I transformed thousands of wiki records into a production-ready probability calculator for a Roblox game, featuring real-time stat calculation and equipment optimization."
+title: "Building the Prospecting Calculator"
+description: "From scraping wiki tables to comparing equipment and estimating the odds of finding an ore."
 pubDate: 2025-11-15
 tags: ["JavaScript", "Data Visualization", "Web Development", "ETL"]
 ---
@@ -92,13 +92,6 @@ The interface adapts to screen size:
 2. **TypeScript would have helped** - With complex nested objects, type safety would prevent bugs
 3. **User feedback is invaluable** - The community suggested features I hadn't considered (like batch efficiency estimation)
 
-## Impact
-
-The calculator is now used by **thousands of players** daily. It's hosted on [Vercel](https://prospecting-calculator.vercel.app/) with instant global CDN delivery.
-
-Players have reported it saves them hours of manual calculation, and the museum planner has become essential for min-maxing builds.
-
----
 
 Try it yourself: [Prospecting Calculator](https://prospecting-calculator.vercel.app/)  
 Source code: [GitHub](https://github.com/facur3/prospecting-calculator)

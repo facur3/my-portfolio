@@ -2,7 +2,6 @@
 title: 'Arquitectura Limpia en Frontend'
 description: 'Cómo aplicar principios de Clean Architecture en aplicaciones de React modernas.'
 pubDate: '2024-06-15'
-heroImage: '/blog-placeholder-1.jpg'
 tags: ['Frontend', 'Architecture', 'React']
 ---
 
@@ -12,18 +11,18 @@ En el desarrollo frontend moderno, a menudo nos centramos demasiado en las herra
 
 React nos da una gran libertad, pero esa libertad puede llevar a componentes monolíticos difíciles de mantener.
 
-\`\`\`javascript
+```javascript
 // Un ejemplo de lo que queremos evitar
 const ComplexComponent = () => {
   const [data, setData] = useState(null);
   
   useEffect(() => {
-    fetch('/api/data').then(...)
+    fetch("/api/items").then(res => res.json()).then(setData)
   }, []);
 
   // 500 líneas de lógica mezclada con UI
 }
-\`\`\`
+```
 
 ## La Solución: Separación de Responsabilidades
 

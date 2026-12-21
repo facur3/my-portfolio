@@ -1,6 +1,6 @@
 ---
-title: "A* vs Dijkstra: Performance Analysis in Grid-Based Pathfinding"
-description: "Deep dive into implementing and comparing pathfinding algorithms for a GTA-inspired traffic simulator. A* reduces node exploration by 60% compared to Dijkstra in dynamic urban environments."
+title: "A* vs. Dijkstra on a city grid"
+description: "I compared three routing algorithms by counting how many intersections they visited and timing each search."
 pubDate: 2025-12-20
 tags: ["Java", "Algorithms", "Data Structures", "Performance"]
 ---
@@ -83,5 +83,3 @@ For real-time GPS in grid-based games:
 - **Use A*** for point-to-point pathfinding
 - **Avoid Floyd-Warshall** unless you need all-pairs shortest paths
 - **Heuristic quality matters more than optimization tricks**
-
-The full experimental report (with graphs and statistical analysis) is available in the [project repository](https://github.com/facur3/tpg-2c2025-recursivos).

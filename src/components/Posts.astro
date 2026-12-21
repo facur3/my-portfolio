@@ -1,0 +1,26 @@
+---
+import { getCollection } from "astro:content";
+const { limit } = Astro.props;
+const posts = (await getCollection("blog"))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, limit);
+---
+
+{posts.map(({ data, slug, body }) => (
+  <a href={"/blog/" + slug + "/"} class="post">
+    <div class="mono">
+      {data.pubDate.toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })}{" "}
+      · {Math.ceil(body.trim().split(/\s+/).length / 200)} min ·{" "}
+      {slug === "clean-architecture" ? "ES" : "EN"}
+    </div>
+    <div lang={slug === "clean-architecture" ? "es" : "en"}>
+      <h3>{data.title}</h3>
+      <p>{data.description}</p>
+    </div>
+    <span>↗︎</span>
+  </a>
+))}

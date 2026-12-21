@@ -1,13 +1,13 @@
 ---
-title: "Understanding TF-IDF and Cosine Similarity for Plagiarism Detection"
-description: "How I built an NLP-based plagiarism detector using TF-IDF vectorization and cosine similarity to detect semantic patterns in academic documents."
+title: "Detecting text overlap with TF-IDF"
+description: "How cosine similarity helps flag shared vocabulary, and why a high score still needs human review."
 pubDate: 2025-10-10
 tags: ["Python", "NLP", "Machine Learning", "TF-IDF"]
 ---
 
 ## The Problem
 
-Academic plagiarism isn't always copy-paste. Students often paraphrase content, change word order, or use synonyms. A simple string comparison won't catch these cases—we need **semantic analysis**.
+When two documents share a common word like “the”, that tells us very little. A shared phrase containing rare terms is a stronger clue. How can we give those matches more weight?
 
 ## The Solution: TF-IDF + Cosine Similarity
 

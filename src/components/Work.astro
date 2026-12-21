@@ -1,0 +1,157 @@
+---
+const studies = [
+  {
+    name: "Meranto",
+    type: "01 / Mobile finance",
+    lead: "What can I spend before my next payday?",
+    body: "I built a local-first iOS app that separates money in your accounts from what’s already committed to bills and card payments. You can record a purchase offline and see how it changes your month.",
+    stack: "React Native · Expo · TypeScript · SQLite",
+    href: "/blog/meranto/",
+  },
+  {
+    name: "Angel’s Kitchen",
+    type: "02 / Restaurant operations",
+    lead: "How does an order get from the kiosk to the cook?",
+    body: "I connected the storefront and in-store kiosk to a live kitchen display. The team can track each order and update its status without reloading a screen during service.",
+    stack: "React · Node.js · Socket.IO · MongoDB · Square",
+    href: "/blog/kds-pos-system/",
+  },
+];
+const archive = [
+  [
+    "Prospecting Calculator",
+    "Probability & equipment comparison",
+    "/blog/prospecting-calculator/",
+  ],
+  [
+    "Plagiarism Detector",
+    "Text similarity with Python",
+    "/blog/tfidf-plagiarism-detection/",
+  ],
+  [
+    "Fifteen",
+    "Sliding puzzle in the browser",
+    "https://facur3.github.io/Fifteen/",
+  ],
+  ["Portfolio", "Astro & Three.js", "https://github.com/facur3/my-portfolio"],
+];
+---
+
+<section class="wrap section" id="projects">
+  <div class="mono">01 / Portfolio</div>
+  <h2 class="display">
+    Selected <em>work</em>
+  </h2>
+  {studies.map((study, i) => (
+    <article class="study">
+      <div class="scene">
+        <div class="mono">{study.type}</div>
+        <h3>{study.name}</h3>
+        <h4>{study.lead}</h4>
+        <p>{study.body}</p>
+        <strong>{study.stack}</strong>
+        <a class="line" href={study.href}>
+          Read case study ↗︎
+        </a>
+      </div>
+      <div class:list={["stage", i ? "kitchen" : "money"]}>
+        {i === 0 ? (
+          <div class="phone">
+            <div class="notch"></div>
+            <div class="row">
+              <b>Meranto</b>
+              <small>June ⌄</small>
+            </div>
+            <div class="balance" aria-live="polite">
+              <small id="scope">Available this month</small>
+              <strong id="amount">$1,260</strong>
+            </div>
+            <svg viewBox="0 0 240 72" fill="none" aria-hidden="true">
+              <path
+                fill="#dce5ff"
+                d="M0 62 24 44 44 49 75 28 90 35 110 30 128 39 156 12 176 21 198 16 210 24 240 4V72H0Z"
+              />
+              <path
+                stroke="#375ce2"
+                stroke-width="3"
+                d="M0 62 24 44 44 49 75 28 90 35 110 30 128 39 156 12 176 21 198 16 210 24 240 4"
+              />
+            </svg>
+            <div class="switch">
+              <button aria-pressed="true">Available</button>
+              <button aria-pressed="false">Committed</button>
+            </div>
+            <b>June overview</b>
+            <div class="entry">
+              Account balance <b>$2,100</b>
+            </div>
+            <div class="entry">
+              Rent <b>−$720</b>
+            </div>
+            <div class="entry">
+              Card payment <b>−$120</b>
+            </div>
+          </div>
+        ) : (
+          <div class="ticket">
+            <div class="row">
+              <b>Angel’s Kitchen</b>
+              <small>● &nbsp; KDS</small>
+            </div>
+            <div class="row">
+              <strong>#024</strong>
+              <b id="status" aria-live="polite">
+                New order
+              </b>
+            </div>
+            <div class="entry">
+              <b>4 × Beef</b> Oven
+            </div>
+            <div class="entry">
+              <b>2 × Caprese</b> Oven
+            </div>
+            <button id="advance">Start preparing →</button>
+          </div>
+        )}
+        <small class="mono">Interactive example · Sample data</small>
+      </div>
+    </article>
+  ))}
+  <h3 class="sub">More projects</h3>
+  {archive.map(([title, detail, url]) => (
+    <a class="archive" href={url}>
+      <b>{title}</b>
+      <span>{detail}</span>↗︎
+    </a>
+  ))}
+</section>
+<script>
+  const choices =
+    document.querySelectorAll<HTMLButtonElement>(".switch button");
+  choices.forEach(
+    (button, index) =>
+      (button.onclick = () => {
+        choices.forEach((other) =>
+          other.setAttribute("aria-pressed", String(other === button)),
+        );
+        document.querySelector("#scope")!.textContent = index
+          ? "Committed this month"
+          : "Available this month";
+        document.querySelector("#amount")!.textContent = index
+          ? "$840"
+          : "$1,260";
+      }),
+  );
+  const next = document.querySelector<HTMLButtonElement>("#advance")!;
+  const steps = [
+    ["New order", "Start preparing →"],
+    ["Preparing", "Mark ready →"],
+    ["Ready", "Reset example ↺"],
+  ];
+  let step = 0;
+  next.onclick = () => {
+    step = (step + 1) % steps.length;
+    document.querySelector("#status")!.textContent = steps[step][0];
+    next.textContent = steps[step][1];
+  };
+</script>

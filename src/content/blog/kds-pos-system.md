@@ -1,72 +1,24 @@
 ---
-title: "Building a Real-Time Kitchen Display System with WebSockets"
-description: "How I built a modern restaurant management system with real-time order synchronization, station-based routing, and third-party integration with DoorDash and Uber Eats APIs."
+title: "From kiosk to kitchen at Angel’s Kitchen"
+description: "How I connected ordering screens and a live kitchen display with React, Express and Socket.IO."
 pubDate: 2026-01-05
-tags: ["React", "Node.js", "WebSockets", "Full-Stack"]
+tags: ["React", "Node.js", "Socket.IO"]
 ---
 
-## The Challenge
+## One order across three screens
 
-When I started building Angel's Kitchen, the goal was clear: create a modern Point of Sale (POS) and Kitchen Display System (KDS) that could handle real-time order management for a busy empanada restaurant. The system needed to support both local orders and integrate seamlessly with delivery platforms like DoorDash and Uber Eats.
+A customer ordering six empanadas wants to see the flavors, the price and a way to pay. A cook needs quantities and a clear signal that a new ticket has arrived. For Angel’s Kitchen, I built separate views around the same order.
 
-## Architecture Overview
+The storefront supports online orders. A React kiosk handles in-store ordering. Both connect to the Express backend, which integrates with Square for payments and keeps order records in MongoDB.
 
-The system is built with a clear separation of concerns:
+## Getting a ticket onto the kitchen display
 
-- **Frontend**: React with real-time WebSocket connections
-- **Backend**: Node.js with Express handling REST API and WebSocket events
-- **Database**: PostgreSQL for order persistence and inventory management
-- **Third-Party Integrations**: DoorDash Drive API and Uber Eats Marketplace API
+Polling every few seconds would mean sending requests even when the restaurant is quiet. I used Socket.IO to push changes to the React kitchen display. During a rush the cook can stay on the same screen as new orders arrive.
 
-## Key Features
+Try moving [the sample ticket](/#projects) from new to preparing to ready. The order number stays in place, while the main action changes at each step. A cook can see what to do next without opening a separate menu.
 
-### 1. Real-Time Order Sync
+## What happens after a disconnect?
 
-Using **Socket.IO**, orders are instantly pushed to the KDS as soon as they're created. Kitchen staff see new orders appear without refreshing, with audio notifications to ensure nothing gets missed.
+A live connection introduces a failure mode. If a tablet loses Wi-Fi while another station marks an order ready, reconnecting alone can leave the original screen showing stale information.
 
-```javascript
-// Server-side WebSocket emission
-io.emit('newOrder', {
-  orderId: order.id,
-  items: order.items,
-  station: 'fritura',
-  priority: 'normal'
-});
-```
-
-### 2. Station-Based Routing
-
-Orders are automatically routed to the correct station (Fritura, Horno, Mostrador) based on the items. Each station only sees relevant orders, reducing cognitive load for kitchen staff.
-
-### 3. Ingredient Modifiers
-
-The POS allows customers to add or remove ingredients with clear visual distinction:
-- **Removed items**: Red text with "-" prefix
-- **Added items**: Blue text with "+" prefix
-
-### 4. Third-Party Integration
-
-The system listens for webhooks from DoorDash and Uber Eats, automatically creating orders in the database and pushing them to the KDS with proper source identification.
-
-## Performance Optimizations
-
-- **Debounced state updates** to prevent excessive re-renders
-- **Optimistic UI updates** for instant feedback
-- **Connection resilience** with automatic WebSocket reconnection
-
-## Lessons Learned
-
-1. **Real-time systems require careful state management** - WebSocket events can arrive out of order
-2. **Error handling is critical** - Network failures should never break the user experience
-3. **Visual feedback matters** - Kitchen staff need instant, obvious notifications for new orders
-
-## What's Next?
-
-Future improvements include:
-- Item-level "bump" functionality for better order tracking
-- Analytics dashboard for sales and performance metrics
-- Integration with more delivery platforms
-
----
-
-Check out the [live demo](https://angels-kitchen-frontend.onrender.com/) or explore the [source code](https://github.com/facur3/angels-kitchen-system).
+The durable order record is the reference point. A useful recovery test is to disconnect one display, change the order on a second device and reconnect the first. Check that both displays agree and that the kitchen still has exactly one ticket for that order.
