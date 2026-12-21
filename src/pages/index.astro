@@ -1,4 +1,5 @@
 ---
+import Arrow from "../components/Arrow.astro";
 import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero.astro";
 import Work from "../components/Work.astro";
@@ -27,11 +28,9 @@ import portrait from "../assets/images/yo.jpeg";
       <article>
         <div class="mono">Feb 2026 — Present</div>
         <h3>Pro Global</h3>
-        <b>Back Office Analyst · BDX USA</b>
+        <b>Bordereaux Processor · BDX USA</b>
         <p>
-          I check insurance and reinsurance records, investigate discrepancies
-          in claims data and work with teams in the US and UK to resolve
-          reporting issues.
+          I process around 100 insurance and reinsurance bordereaux a month. I reconcile records in Excel, track discrepancies in Jira and maintain policy data in Microsoft Dynamics 365.
         </p>
       </article>
       <article>
@@ -40,7 +39,7 @@ import portrait from "../assets/images/yo.jpeg";
         <b>Operations & Inventory Analyst</b>
         <p>
           I moved inventory tracking from paper to digital records, managed
-          supplier relationships and reduced restocking time by 30%.
+          supplier relationships and reconciled daily cash receipts.
         </p>
       </article>
       <article id="skills">
@@ -50,7 +49,7 @@ import portrait from "../assets/images/yo.jpeg";
             ["Data analysis", "Excel, SQL, Python"],
             ["Web & mobile", "TypeScript, React, Expo, Astro"],
             ["Backend", "Node.js, Express, MongoDB, SQLite"],
-            ["Languages", "Spanish and English"],
+            ["Languages", "Spanish (native), English (Cambridge C1)"],
           ].map(([area, tools]) => (
             <div>
               <dt>{area}</dt>
@@ -68,7 +67,7 @@ import portrait from "../assets/images/yo.jpeg";
         Field <em>notes</em>
       </h2>
       <a class="line" href="/blog/">
-        All posts ↗︎
+        All posts <Arrow/>
       </a>
     </div>
     <Posts limit={3} />
@@ -83,7 +82,7 @@ import portrait from "../assets/images/yo.jpeg";
         Have a role or a project in mind? Send me a note in English or Spanish.
       </p>
       <a class="line" href="mailto:facurossi33@gmail.com">
-        facurossi33@gmail.com ↗︎
+        facurossi33@gmail.com <Arrow/>
       </a>
     </div>
     <form method="post" action="https://formspree.io/f/mqaeldol">
@@ -98,7 +97,7 @@ import portrait from "../assets/images/yo.jpeg";
       <label>
         Message<textarea name="message" rows="3" required></textarea>
       </label>
-      <button class="primary">Send message ↗︎</button>
+      <button class="primary">Send message <Arrow/></button>
     </form>
   </section>
 </Layout>

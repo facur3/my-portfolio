@@ -753,3 +753,56 @@ a {
     position: static;
   }
 }
+
+/* The poster and live view share one scroll transform. */
+.rotor {position:absolute;inset:0;touch-action:pan-y;cursor:grab}
+.rotor .poster {pointer-events:none}
+.rotor:active {cursor:grabbing}
+.art figcaption button {font-size:11px;border-radius:22px;border:1px solid var(--rule);padding:9px 14px}
+.arrow {display:inline-block;vertical-align:middle;flex-shrink:0;width:1.08em;height:1.08em}
+.primary,.contact-link,.line,#advance,.downloads {display:inline-flex;align-items:center;gap:.48em}
+.contact-link {background:var(--ink);color:var(--paper);border:0;line-height:1.35;min-height:38px}
+.contact-link:hover {background:var(--link);color:var(--paper)}
+.downloads {gap:16px}
+.line {border-color:var(--rule)}
+.line:hover {border-color:currentColor}
+.display em {font:inherit;letter-spacing:inherit}
+.product {margin-left:18px}
+.stage {padding:68px 0 48px;min-height:620px}
+.guide {position:absolute;top:20px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:620;padding:9px 16px;border-radius:40px;background:#ffffffed;color:#292b3c}
+.signal {background:#3153d5;width:8px;height:8px;border-radius:50%}
+.kitchen .signal {background:#b84414}
+.kitchen {min-height:490px}
+.switch button {min-height:44px;border-radius:9px}
+.switch button:hover:not([aria-pressed=true]) {background:#dce3ff}
+.committed .balance {color:#7640a6}
+.committed .switch [aria-pressed=true] {background:#6538a5}
+.phone svg {transform-origin:bottom}
+.committed svg {transform:scaleY(.66);filter:hue-rotate(42deg)}
+#advance {justify-content:center}
+#advance:hover {background:#64331c}
+#advance svg:last-child,.ticket[data-step="2"] #advance svg:first-of-type {display:none}
+.ticket[data-step="2"] #advance svg:last-child {display:inline-block}
+#status {background:#dfebff;color:#21468f}
+.ticket[data-step="1"] #status {background:#ffe0ac;color:#793a00}
+.ticket[data-step="2"] #status {background:#d4f5e1;color:#0b603c}
+@media(max-width:540px){
+ .downloads {gap:10px}
+ .actions {gap:14px;flex-wrap:wrap}
+ .guide {font-size:13px}
+ .contact-link {min-height:34px}
+}
+@media(max-width:365px){
+ .contact-link .arrow{display:none}
+ .actions {font-size:12px;gap:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:scroll()){
+  @keyframes turn-knot{to{transform:rotate(-28deg)}}
+  .rotor{animation:turn-knot linear both;animation-timeline:scroll(root);animation-range:0 100vh}
+ }
+ @keyframes invite {50%{box-shadow:0 0 0 6px #33407726}}
+ .signal {animation:invite 1.6s ease-in-out 3}
+ .arrow,.phone svg,.switch button,#status {transition:transform .24s,background .24s,color .24s}
+ .line:hover .arrow,.primary:hover .arrow,#advance:hover .arrow {transform:translateX(2px)}
+}
