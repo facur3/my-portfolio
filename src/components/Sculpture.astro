@@ -1,4 +1,5 @@
 <figure class="art">
+  <div class="rotor">
   <img
     class="poster"
     src="/knot.webp"
@@ -7,27 +8,53 @@
     height="901"
     fetchpriority="high"
   />
-  <canvas hidden aria-hidden="true"></canvas>
+  <canvas hidden aria-hidden="true"></canvas></div>
   <figcaption class="mono" hidden>
-    <button aria-label="Rotate sculpture">⟳ &nbsp; Drag to rotate</button>
+    <button aria-label="Rotate sculpture">Rotate 3D</button>
   </figcaption>
 </figure>
 <script>
-  const canvas = document.querySelector<HTMLCanvasElement>(".art canvas")!;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const conn = (
-    navigator as Navigator & { connection?: { saveData?: boolean } }
-  ).connection;
-  if (!reduced.matches && !conn?.saveData) {
-    const context = canvas.getContext("webgl2", {
-      alpha: true,
-      antialias: true,
-    });
-    if (context)
-      import("../sculpture")
-        .then(({ mount }) => mount(canvas, context, reduced))
-        .catch(() => {
-          canvas.hidden = true;
-        });
+  const figure=document.querySelector<HTMLElement>(".art")!;
+  const canvas=figure.querySelector("canvas")!;
+  const caption=figure.querySelector("figcaption")!;
+  const button=caption.querySelector("button")!;
+  const rotor=figure.querySelector<HTMLElement>(".rotor")!;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  const conn=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
+  let rotate:((dx:number,dy:number)=>void)|undefined;
+  let ready:Promise<void>|undefined;
+  function start(){
+    return ready??=import("../sculpture").then(({mount})=>{
+      const context=canvas.getContext("webgl2",{alpha:true,antialias:true});
+      if(!context) throw Error("WebGL unavailable");
+      rotate=mount(canvas,context);
+      button.textContent="Drag to rotate";
+    }).catch(()=>{caption.hidden=true;canvas.hidden=true});
+  }
+  // A compositor transform turns the poster during scroll. Only direct interaction needs WebGL.
+  if(window.WebGL2RenderingContext){
+    caption.hidden=false;
+    button.onclick=async()=>{await start();rotate?.(Math.PI/4,0)};
+    if(!reduced.matches&&!conn?.saveData){
+      let timer=0;
+      figure.onpointerenter=e=>{if(e.pointerType==="mouse") timer=window.setTimeout(start,220)};
+      figure.onpointerleave=()=>clearTimeout(timer);
+    }
+    let x=0,y=0;
+    function update(e:PointerEvent){
+      if(!rotate)return;
+      rotate((e.clientX-x)*.009,(e.clientY-y)*.009);
+      x=e.clientX;y=e.clientY;
+    }
+    rotor.onpointerdown=e=>{
+      x=e.clientX;y=e.clientY;
+      rotor.setPointerCapture(e.pointerId);
+      void start();
+    };
+    rotor.onpointermove=e=>{if(rotor.hasPointerCapture(e.pointerId))update(e)};
+    rotor.onpointerup=async e=>{
+      if(!rotor.hasPointerCapture(e.pointerId))return;
+      await start();update(e);
+    };
   }
 </script>

@@ -1,4 +1,5 @@
 ---
+import Arrow from "../components/Arrow.astro";
 import { getCollection } from "astro:content";
 const { limit } = Astro.props;
 const posts = (await getCollection("blog"))
@@ -21,6 +22,6 @@ const posts = (await getCollection("blog"))
       <h3>{data.title}</h3>
       <p>{data.description}</p>
     </div>
-    <span>↗︎</span>
+    <span><Arrow/></span>
   </a>
 ))}

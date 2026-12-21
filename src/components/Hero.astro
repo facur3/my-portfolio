@@ -1,11 +1,12 @@
 ---
+import Arrow from "../components/Arrow.astro";
 import Sculpture from "./Sculpture.astro";
 ---
 
 <section class="wrap intro" id="home">
   <div class="identity">
     <div class="mono locator">
-      Buenos Aires, Argentina &nbsp; / &nbsp; EN + ES
+      Buenos Aires, Argentina &nbsp; / &nbsp; EN (C1) + ES
     </div>
     <h1>
       Facundo
@@ -14,16 +15,14 @@ import Sculpture from "./Sculpture.astro";
     </h1>
     <h2>Operations & Data Analyst</h2>
     <p>
-      I work with insurance data at Pro Global and build software for everyday
-      tasks, from tracking spending to running a kitchen.
+      I reconcile insurance data for US and UK teams at Pro Global. I also build software for personal finance and restaurant operations.
     </p>
     <div class="actions">
       <a class="primary" href="#projects">
-        Explore work ↓
+        Explore work <Arrow kind="down"/>
       </a>
-      <a class="line" href="/resume.pdf" download>
-        Download CV ↧
-      </a>
+      <div class="downloads"><a class="line" aria-label="Download CV in English" href="/resume.pdf" download="Facundo-Rossi-EN.pdf">CV · EN <Arrow kind="download"/></a>
+      <a class="line" aria-label="Descargar CV en español" lang="es" href="/cv-es.pdf" download="Facundo-Rossi-ES.pdf">CV · ES <Arrow kind="download"/></a></div>
     </div>
   </div>
   <Sculpture />

@@ -15,7 +15,7 @@ import {
 export function mount(
   canvas: HTMLCanvasElement,
   context: WebGL2RenderingContext,
-  reduced: MediaQueryList,
+
 ) {
   const renderer = new WebGLRenderer({
     canvas,
@@ -28,8 +28,8 @@ export function mount(
   camera.position.z = 9;
   // Flute the tube along its length, shading the valleys a deeper red.
   const ribs = 156,
-    steps = ribs * 8,
-    sides = 48;
+    steps = ribs * 6,
+    sides = 32;
   const geo = new TorusKnotGeometry(1, 0.415, steps, sides, 2, 3);
   const pos = geo.attributes.position,
     normal = geo.attributes.normal;
@@ -73,7 +73,7 @@ export function mount(
   }
   function size() {
     const pixels = Math.min(
-      1100,
+      850,
       Math.round(figure.clientWidth * devicePixelRatio),
     );
     renderer.setSize(pixels, pixels, false);
@@ -84,50 +84,14 @@ export function mount(
   caption.hidden = false;
   const resize = new ResizeObserver(size);
   resize.observe(figure);
-  let x = 0,
-    y = 0,
-    drag = false,
-    visible = false,
-    frame = 0;
-  function move() {
-    frame = 0;
-    if (!visible || reduced.matches || drag) return;
-    knot.rotation.z =
-      0.52 + 0.52 * Math.max(0, Math.min(1, scrollY / innerHeight));
-    draw();
-  }
-  function schedule() {
-    if (visible && !frame) frame = requestAnimationFrame(move);
-  }
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    schedule();
-  });
-  observer.observe(figure);
-  addEventListener("scroll", schedule, { passive: true });
-  canvas.onpointerdown = (e) => {
-    canvas.setPointerCapture(e.pointerId);
-    drag = true;
-    x = e.clientX;
-    y = e.clientY;
-  };
-  canvas.onlostpointercapture = () => (drag = false);
-  canvas.onpointermove = (e) => {
-    if (!drag) return;
-    knot.rotation.y += (e.clientX - x) * 0.009;
-    knot.rotation.x += (e.clientY - y) * 0.009;
-    x = e.clientX;
-    y = e.clientY;
-    draw();
-  };
-  caption.querySelector("button")!.onclick = () => {
-    knot.rotation.y += Math.PI / 4;
-    draw();
-  };
+  let frame=0;
   canvas.addEventListener("webglcontextlost", () => {
     canvas.hidden = caption.hidden = true;
-    observer.disconnect();
     resize.disconnect();
-    removeEventListener("scroll", schedule);
   });
+  return (dx:number,dy:number)=>{
+    knot.rotation.y+=dx;
+    knot.rotation.x+=dy;
+    if (!frame) frame=requestAnimationFrame(()=>{frame=0;draw()});
+  };
 }

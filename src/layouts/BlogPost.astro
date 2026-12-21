@@ -1,4 +1,5 @@
 ---
+import Arrow from "../components/Arrow.astro";
 import Layout from "./Layout.astro";
 const { title, description, pubDate } = Astro.props;
 const es = Astro.url.pathname.includes("clean-architecture");
@@ -11,8 +12,8 @@ const es = Astro.url.pathname.includes("clean-architecture");
   lang={es ? "es" : "en"}
 >
   <article class="reading">
-    <a class="line" href="/blog/">
-      {es ? "← Todos los artículos" : "← All posts"}
+    <a class="line" href="/blog/"><Arrow kind="left"/>
+      {es ? "Todos los artículos" : "All posts"}
     </a>
     <div class="mono">
       Facundo Rossi /{" "}
@@ -27,11 +28,11 @@ const es = Astro.url.pathname.includes("clean-architecture");
       <slot />
     </div>
     <div class="row">
-      <a class="line" href="/blog/">
-        {es ? "← Más artículos" : "← More writing"}
+      <a class="line" href="/blog/"><Arrow kind="left"/>
+        {es ? "Más artículos" : "More writing"}
       </a>
       <a class="line" href="/#contact">
-        {es ? "Contacto ↗︎" : "Contact ↗︎"}
+        {es ? "Contacto" : "Contact"} <Arrow/>
       </a>
     </div>
   </article>

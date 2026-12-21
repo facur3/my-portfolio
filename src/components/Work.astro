@@ -1,4 +1,5 @@
 ---
+import Arrow from "../components/Arrow.astro";
 const studies = [
   {
     name: "Meranto",
@@ -51,8 +52,9 @@ const archive = [
         <p>{study.body}</p>
         <strong>{study.stack}</strong>
         <a class="line" href={study.href}>
-          Read case study ↗︎
+          Read case study <Arrow kind="right"/>
         </a>
+        <a class="line product" href={i ? "https://angelskitchen.store/" : "https://meranto.pages.dev/"}>{i ? "Visit store" : "Explore app"} <Arrow/></a>
       </div>
       <div class:list={["stage", i ? "kitchen" : "money"]}>
         {i === 0 ? (
@@ -60,7 +62,7 @@ const archive = [
             <div class="notch"></div>
             <div class="row">
               <b>Meranto</b>
-              <small>June ⌄</small>
+              <small>June</small>
             </div>
             <div class="balance" aria-live="polite">
               <small id="scope">Available this month</small>
@@ -110,10 +112,10 @@ const archive = [
             <div class="entry">
               <b>2 × Caprese</b> Oven
             </div>
-            <button id="advance">Start preparing →</button>
+            <button id="advance"><span>Start preparing</span> <Arrow kind="right"/><Arrow kind="reset"/></button>
           </div>
         )}
-        <small class="mono">Interactive example · Sample data</small>
+        <div class="guide"><span class="signal"></span>{i ? "Try it · Move the order to Ready" : "Try it · Switch between amounts"}</div><small class="mono">Sample data</small>
       </div>
     </article>
   ))}
@@ -121,7 +123,7 @@ const archive = [
   {archive.map(([title, detail, url]) => (
     <a class="archive" href={url}>
       <b>{title}</b>
-      <span>{detail}</span>↗︎
+      <span>{detail}</span><Arrow/>
     </a>
   ))}
 </section>
@@ -131,7 +133,8 @@ const archive = [
   choices.forEach(
     (button, index) =>
       (button.onclick = () => {
-        choices.forEach((other) =>
+        button.closest(".phone")!.classList.toggle("committed",index===1);
+    choices.forEach((other) =>
           other.setAttribute("aria-pressed", String(other === button)),
         );
         document.querySelector("#scope")!.textContent = index
@@ -144,14 +147,15 @@ const archive = [
   );
   const next = document.querySelector<HTMLButtonElement>("#advance")!;
   const steps = [
-    ["New order", "Start preparing →"],
-    ["Preparing", "Mark ready →"],
-    ["Ready", "Reset example ↺"],
+    ["New order", "Start preparing"],
+    ["Preparing", "Mark ready"],
+    ["Ready", "Reset example"],
   ];
   let step = 0;
   next.onclick = () => {
     step = (step + 1) % steps.length;
     document.querySelector("#status")!.textContent = steps[step][0];
-    next.textContent = steps[step][1];
+    next.querySelector("span")!.textContent = steps[step][1];
+    next.closest(".ticket")!.setAttribute("data-step",String(step));
   };
 </script>
