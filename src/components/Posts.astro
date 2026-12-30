@@ -1,27 +1,20 @@
 ---
-import Arrow from "../components/Arrow.astro";
 import { getCollection } from "astro:content";
-const { limit } = Astro.props;
-const posts = (await getCollection("blog"))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, limit);
+const { limit, lang = "en", level: H = "h2" } = Astro.props;
+const posts = (await getCollection("blog")).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, limit);
 ---
 
-{posts.map(({ data, slug, body }) => (
-  <a href={"/blog/" + slug + "/"} class="post">
-    <div class="mono">
-      {data.pubDate.toLocaleDateString("en-US", {
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      })}{" "}
-      · {Math.ceil(body.trim().split(/\s+/).length / 200)} min ·{" "}
-      {slug === "clean-architecture" ? "ES" : "EN"}
-    </div>
-    <div lang={slug === "clean-architecture" ? "es" : "en"}>
-      <h3>{data.title}</h3>
-      <p>{data.description}</p>
-    </div>
-    <span><Arrow/></span>
-  </a>
-))}
+<ul class="posts">
+  {posts.map(({ data, slug, body }) => {
+    const own = slug === "clean-architecture" ? "es" : "en";
+    return (
+      <li>
+        <a href={`/blog/${slug}/`}>
+          <H lang={own}>{data.title}</H>
+          <p lang={own}>{data.description}</p>
+          <small><time datetime={data.pubDate.toISOString().slice(0, 10)}>{data.pubDate.toLocaleDateString(lang === "es" ? "es-AR" : "en-US", { month: "short", year: "numeric", timeZone: "UTC" })}</time>, {Math.ceil(body.trim().split(/\s+/).length / 200)} min{own !== lang && (own === "es" ? ", in Spanish" : ", en inglés")}</small>
+        </a>
+      </li>
+    );
+  })}
+</ul>

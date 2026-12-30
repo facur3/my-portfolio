@@ -15,7 +15,7 @@ The storefront supports online orders. A React kiosk handles in-store ordering. 
 
 Polling every few seconds would mean sending requests even when the restaurant is quiet. I used Socket.IO to push changes to the React kitchen display. During a rush the cook can stay on the same screen as new orders arrive.
 
-Try moving [the sample ticket](/#projects) from new to preparing to ready. The order number stays in place, while the main action changes at each step. A cook can see what to do next without opening a separate menu.
+Try following [the sample ticket](/#angels-kitchen) from the kiosk to ready. The order number stays in place, while the ticket moves one step at a time. On the real screen, a cook can see what to do next without opening a separate menu.
 
 ## What happens after a disconnect?
 

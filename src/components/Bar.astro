@@ -1,0 +1,31 @@
+---
+/** The bar at the top of every page. */
+interface Props { t: { nav: Record<string, string>; cv: string; other: string; otherLabel: string }; home: string; other?: string }
+const { t, home, other } = Astro.props;
+---
+
+<a class="skip" href="#start">{t.nav.skip}</a>
+<header class="bar">
+  <a class="me" href={home} aria-label="Facundo Rossi"><span class="full">Facundo Rossi</span><span class="short" aria-hidden="true">FR</span></a>
+  <nav aria-label={t.nav.menu}>
+    <a href={`${home}#projects`}>{t.nav.projects}</a>
+    <a href={`${home}#experience`}>{t.nav.experience}</a>
+    <a href="/blog/" class="wide" aria-current={Astro.url.pathname === "/blog/" ? "page" : undefined}>{t.nav.writing}</a>
+    <a href={t.cv}>{t.nav.resume}</a>
+    <a href={`${home}#contact`} class="wide">{t.nav.contact}</a>
+  </nav>
+  {other && <a class="lang" href={other} hreflang={t.other} lang={t.other} aria-label={t.otherLabel}>{t.other.toUpperCase()}</a>}
+  <button id="lamp" type="button" aria-label={t.nav.lamp} aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21h8M10 21 7 12l6-6"></path><path d="m11 4 6 6 2-5-3-3Z"></path><path class="ray" d="m17 14 1 2M21 11l1.5 1.5M20.5 14.5 22 16"></path></svg>
+  </button>
+</header>
+<script>
+  const root = document.documentElement, lamp = document.querySelector<HTMLButtonElement>("#lamp")!;
+  const sync = () => lamp.setAttribute("aria-pressed", String(root.classList.contains("night")));
+  sync();
+  lamp.addEventListener("click", () => {
+    root.classList.toggle("night");
+    sync();
+    try { localStorage.setItem("theme", root.classList.contains("night") ? "dark" : "light"); } catch {}
+  });
+</script>
