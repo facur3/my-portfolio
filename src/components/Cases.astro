@@ -23,6 +23,14 @@ const cases = [["meranto", m], ["angels-kitchen", a], ["ultimo-crucero", c], ["p
         <h3 id={`${id}-h`}>{p.h}</h3>
         <p class="kind">{p.kind}</p>
         <p class="by">{p.role}. {p.stack}.</p>
+        {id === "meranto" && (
+          <fieldset class="left">
+            <legend>{m.ui.left[0]}</legend>
+            <span class="flip"><label><input type="radio" name="left" value="free" checked />{m.ui.left[1]}</label><label><input type="radio" name="left" value="held" />{m.ui.left[2]}</label></span>
+            <p class="sum"><b class="free">{t.lang === "es" ? "$1.260" : "$1,260"}</b><b class="held">$840</b></p>
+            <ul>{m.ui.left.slice(3).map((row, i) => <li class={i ? "held" : ""}><span>{row}</span><span>{[t.lang === "es" ? "$2.100" : "$2,100", "−$720", "−$120"][i]}</span></li>)}</ul>
+          </fieldset>
+        )}
       </header>
       <dl>{p.p.map((text, i) => <div><dt>{w.labels[i]}</dt><dd>{text}</dd></div>)}</dl>
       {p.links.length > 0 && <p class="links">{p.links.map(([label, href]) => <a href={href} {...out(href)}>{label}</a>)}</p>}

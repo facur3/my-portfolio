@@ -252,7 +252,6 @@ export async function mount(o: Options) {
   /** Lays the live HTML exactly over the drawn page: the same matrices, handed to CSS. */
   function register(T: number) {
     const on = T < 0.24 && roam < 0.02;
-    o.spread.style.visibility = T < 0.24 ? "" : "hidden";
     o.spread.style.pointerEvents = on ? "" : "none";
     if (!on) return;
     VP.set(vw / 2, 0, 0, vw / 2, 0, -vh / 2, 0, vh / 2, 0, 0, 1, 0, 0, 0, 0, 1);

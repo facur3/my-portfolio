@@ -9,7 +9,7 @@ tags: ["TypeScript", "Expo", "SQLite"]
 
 Imagine checking your phone before buying a new pair of shoes. Your accounts hold $2,100. Rent is due tomorrow and a $120 card payment is scheduled for Friday. The bank balance answers how much you have right now. It takes a second calculation to decide whether the shoes fit this month.
 
-In the [interactive example](/#projects), I reserve $720 for rent and $120 for the card bill. That leaves **$1,260 available**. Switching to committed spending shows where the other $840 went.
+In the [interactive example](/#meranto), I reserve $720 for rent and $120 for the card bill. That leaves **$1,260 available**. Switching to committed spending shows where the other $840 went.
 
 ## Counting a card purchase once
 

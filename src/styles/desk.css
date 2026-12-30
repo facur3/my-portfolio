@@ -189,6 +189,12 @@ canvas { display: none; }
 .months .due span { display: block; margin-top: .3rem; padding: 1.4rem .2rem 1.5rem; background: #fbf8ee; color: #26272c; font: 750 clamp(.85rem, .6rem + .7vw, 1.2rem)/1 var(--print); clip-path: polygon(0 4%, 8% 0, 17% 5%, 26% 0, 35% 5%, 44% 0, 53% 5%, 62% 0, 71% 5%, 80% 0, 90% 5%, 100% 0, 100% 100%, 0 100%); }
 .total { margin-top: 1.25rem; font-weight: 600; }
 
+/* Meranto: what is left of the balance */
+.left { min-width: 0; max-width: 24rem; margin-top: 1.75rem; padding: 0; border: 0; } .left legend { padding: 0 0 .6rem; color: var(--quiet); font-size: .9375rem; }
+.left .sum { margin-top: .9rem; font: 850 clamp(3rem, 6vw, 4.5rem)/1.05 var(--slab); letter-spacing: -.05em; color: var(--ink); } .left .sum b { font-weight: inherit; }
+.left .sum .held, .left:has([value=held]:checked) .sum .free { display: none; } .left:has([value=held]:checked) .sum .held { display: inline; }
+.left ul { list-style: none; padding: 0; margin-top: .75rem; } .left li { display: flex; justify-content: space-between; padding: .5rem 0; border-top: 1px solid var(--rule); } .left:has([value=held]:checked) li.held { color: var(--red); font-weight: 650; }
+
 /* Angel's Kitchen: the route of an order */
 .route { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
 .route svg { width: 100%; height: auto; overflow: visible; }

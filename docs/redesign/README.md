@@ -1,6 +1,6 @@
 # From paper to products: propuesta de dirección
 
-Estado: prototipo del Hero y de la primera transición en `/lab/paper/` (inglés) y `/lab/paper/es/` (español), con `noindex`. La home, los artículos y las URLs actuales no cambiaron.
+Estado: experiencia completa construida sobre la dirección A, en la rama `feat/portfolio-paper-to-products`. **No está publicada ni mergeada.** Falta la aprobación visual.
 
 ## Tres direcciones
 
@@ -13,37 +13,39 @@ Estado: prototipo del Hero y de la primera transición en `/lab/paper/` (inglés
 
 **Recomendación: A.** Es la única en la que el papel puede volverse recibo, comanda, barco y carta sin cambiar de mundo. De C tomaría la vista cenital para el modo escritorio. De B, el papel plegado para Último Crucero.
 
-## Qué hay en el prototipo
+## El recorrido
 
-1. El cuaderno abierto: nombre, perfil y seis accesos directos (texto HTML real, seleccionable y navegable con teclado).
-2. La página gira y el lápiz anota el stock. La misma tabla aparece en la notebook.
-3. Una anotación (campera, $60, 3 cuotas) se recorta, vuela y se vuelve recibo.
-4. El recibo se corta en tres y cada cuota cae en su mes.
-5. El monedero azul de Meranto se las guarda.
+Una sola hoja cruza el escritorio. Cada paso depende solo del scroll, así que funciona igual hacia atrás.
 
-La posición depende solo del scroll, así que funciona igual hacia atrás. La lámpara del menú cambia entre día y noche. Los datos de stock y la compra son ficticios y la página lo dice.
+| Paso | Qué pasa |
+|---|---|
+| Portada | Cuaderno abierto con nombre, perfil y seis accesos directos. Es texto HTML real. |
+| Ferretería | La página gira, el lápiz anota el stock y la misma tabla aparece en la notebook. |
+| Meranto | La anotación se recorta, se vuelve recibo, se corta en tres cuotas y el monedero las guarda. |
+| Angel's Kitchen | Del monedero sale la comanda #024, cruza la mesa, se cuelga en el riel y recibe el sello. |
+| Último Crucero | La comanda se pliega como un barco de papel, por sus pliegues reales, y navega en un teatro de juguete. |
+| Prospecting Calculator | El barco se despliega y en la hoja aparece la cuenta de una batea, con la fórmula real. |
+| Contacto | La hoja se pliega en avión. |
+
+Después viene la lectura en HTML común: cuatro casos, experiencia, educación, habilidades, artículos y contacto. Desde la barra se llega a Proyectos, Experiencia o CV sin pasar por la animación.
+
+### Para probar
+
+- **Meranto:** ver cuánto del saldo está comprometido y repartir un precio en cuotas, antes o después del cierre. Los centavos que sobran van a las primeras.
+- **Angel's Kitchen:** seguir un pedido del kiosco a la cocina y cortarle el Wi-Fi a la pantalla.
+- **Último Crucero:** tres decisiones entre trabajar rápido o en silencio. Es una versión simplificada de una regla del juego.
+- **Calculadora:** la fórmula del proyecto, con la curva de probabilidad.
+- **Experiencia:** una conciliación con registros inventados. **FIUBA:** A* y Dijkstra sobre las mismas calles.
+- **Explorar el escritorio:** arrastrar, usar las flechas o el teclado. Se sale con Esc o con el botón.
+- **Contacto:** si el mensaje se envía, la carta se pliega y sale volando. Si falla, el texto queda en su lugar.
+
+### Qué se conservó
+
+Las URLs de los artículos, `/blog/`, `/resume.pdf`, `/cv-es.pdf`, las anclas (`#projects`, `#experience`, `#about-me`, `#skills`, `#contact`), el formulario y los datos estructurados. Se sumó `/es/` con `hreflang`. En los artículos solo cambiaron el diseño y dos enlaces a las demos, con la frase de Angel's Kitchen que describía la anterior.
 
 ## Mediciones
 
-`node art/tools/measure.mjs`, Chromium sin GPU (render por software) y red limitada a 10 Mb/s con 80 ms de latencia.
-
-| | FCP | LCP | CLS | Carga inicial |
-|---|---|---|---|---|
-| Prototipo, escritorio | 0,25 s | 3,6 s | 0 | 2,3 MB |
-| Prototipo, celular | 0,46 s | 3,4 s | 0 | 2,25 MB |
-| Home actual, escritorio | 0,31 s | 0,33 s | 0,0009 | 165 KB |
-
-- El LCP está por encima de los 2,5 s recomendados. Una imagen fija muestra la escena antes, pero Chrome cuenta recién el texto cuando arranca la escena 3D. Hay que resolverlo en la versión completa, junto con texturas más chicas para celular.
-- La escena usa entre 19 y 36 llamadas de dibujo y entre 103 y 188 mil triángulos. **Los FPS no están medidos en una GPU real.**
-- `astro check`: 0 errores. Sin JavaScript, con movimiento reducido y sin WebGL se ve la versión con imágenes fijas.
-- Tamaños revisados: 320, 390, 820, 1024, 1200, 1440, 1920 y 2560 px de ancho.
-- **Sin probar: Safari (incluido iPhone), Firefox y lectores de pantalla.**
-
-## Proyectos
-
-- Principales: Meranto, Angel's Kitchen, Último Crucero, Prospecting Calculator.
-- Quinto lugar: a definir.
-- Archivo: Plagiarism Detector, Fifteen y este portfolio.
+MEASURES
 
 ## Qué falta y brief de arte
 
@@ -61,8 +63,28 @@ Nada de esto se reemplaza con imágenes inventadas.
 ```bash
 python art/blender/desk.py bake bake/
 python art/blender/pack.py bake/ public/desk
+python art/blender/town.py bake bake-town/
+python art/blender/pack.py bake-town/ public/desk/town
 node art/tools/stills.mjs http://localhost:4321
 node art/tools/record.mjs scroll.mp4 http://localhost:4321
 ```
 
 Hace falta Python con `bpy`, `numpy`, `opencv-python` y `pillow`, además de Playwright y ffmpeg. Los dos últimos comandos se corren con `astro preview` levantado. El monedero viene del sitio de Meranto.
+
+## Mapa del código
+
+| Archivo | Qué hace |
+|---|---|
+| `src/desk/scene.ts`, `town.ts` | La escena, en dos mitades. La segunda se carga cuando la primera ya se ve. |
+| `src/desk/fold.ts` | Los pliegues del barco y del avión. |
+| `src/desk/story.ts` | Une el scroll con la escena y maneja la exploración. |
+| `src/desk/labs.ts`, `sums.ts` | Las demos y sus cuentas. |
+| `src/desk/copy.ts` | Todos los textos, en inglés y español. |
+| `art/blender/` | Los modelos y la luz, generados por código. |
+
+## Para revisar en los artículos
+
+No cambié el texto de los artículos. Hay dos puntos para corregir o confirmar:
+
+- `astar-vs-dijkstra` recomienda Dijkstra con pesos negativos. Dijkstra no sirve en ese caso; corresponde Bellman-Ford.
+- `tfidf-plagiarism-detection` afirma 92 % de precisión y 5 % de falsos positivos. No encontré con qué respaldarlo.
