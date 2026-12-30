@@ -11,6 +11,7 @@ interface Props { lang: "en" | "es" }
 const t = copy[Astro.props.lang] as (typeof copy)["en"], en = t.lang === "en", x = t.explore;
 const out = (href: string) => (href.startsWith("http") ? { rel: "noopener" } : {});
 const last = t.beats.length - 1, goes: Record<string, string> = { kitchen: "#angels-kitchen", sea: "#ultimo-crucero", mine: "#prospecting-calculator", letter: "#contact" };
+const folder = t.lang === "es" ? "es/" : "";
 ---
 
 <!doctype html>
@@ -25,7 +26,7 @@ const last = t.beats.length - 1, goes: Record<string, string> = { kitchen: "#ang
         else return;
         const l = document.createElement("link");
         l.rel = "preload"; l.as = "image"; l.fetchPriority = "high";
-        l.href = `/desk/still-0${document.documentElement.classList.contains("night") ? "-night" : ""}${innerWidth / innerHeight < 0.9 ? "-tall" : ""}.webp`;
+        l.href = `/desk/${document.documentElement.lang === "es" ? "es/" : ""}still-0${document.documentElement.classList.contains("night") ? "-night" : ""}${innerWidth / innerHeight < 0.9 ? "-tall" : ""}.webp`;
         document.head.append(l);
       })();
     </script>
@@ -63,8 +64,8 @@ const last = t.beats.length - 1, goes: Record<string, string> = { kitchen: "#ang
         {t.beats.map((b, i) => (
           <section class:list={["beat", i % 2 ? "left" : "right"]} data-beat aria-labelledby={`b${i}`}>
             <picture class="still">
-              <source srcset={`/desk/still-${i + 1}-tall.webp`} media="(max-width: 700px)" />
-              <img src={`/desk/still-${i + 1}.webp`} alt={t.alts[i + 1]} width="1440" height="900" loading="lazy" decoding="async" />
+              <source srcset={`/desk/${folder}still-${i + 1}-tall.webp`} media="(max-width: 700px)" />
+              <img src={`/desk/${folder}still-${i + 1}.webp`} alt={t.alts[i + 1]} width="1440" height="900" loading="lazy" decoding="async" />
             </picture>
             <div class="pin"><div class="card">
               <h2 id={`b${i}`}>{b.h}</h2>
