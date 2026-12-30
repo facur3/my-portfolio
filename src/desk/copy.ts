@@ -60,7 +60,7 @@ export const copy = {
     description: "Facundo Rossi, analista de operaciones y datos bilingüe en Buenos Aires. Meranto, Angel’s Kitchen, Último Crucero, artículos técnicos y experiencia laboral.",
     nav: { projects: "Proyectos", experience: "Experiencia", writing: "Artículos", resume: "CV", contact: "Contacto", lamp: "Prender o apagar la lámpara", skip: "Ir al contenido", menu: "Principal" },
     cv: "/cv-es.pdf",
-    role: "Analista de operaciones y datos. También desarrollo software.",
+    role: "Analista de operaciones y datos que programa.",
     intro: "Concilio datos de seguros con equipos de Estados Unidos y Reino Unido en Pro Global. Además diseño y desarrollo mis propios productos, para finanzas personales y para restaurantes.",
     study: "Análisis de Sistemas en FIUBA. Buenos Aires.",
     index: [

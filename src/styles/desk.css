@@ -51,6 +51,8 @@ canvas { display: none; }
 .staged .story { position: relative; }
 .staged .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 0; padding: 0; overflow: clip; background: var(--wood) url(/desk/still-0.webp) center / cover; }
 .staged.night .stage { background-image: url(/desk/still-0-night.webp); }
+.staged:lang(es) .stage { background-image: url(/desk/es/still-0.webp); }
+.staged.night:lang(es) .stage { background-image: url(/desk/es/still-0-night.webp); }
 .staged canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .alive canvas { opacity: 1; transition: opacity .35s; }
 .staged .still { display: none; }
@@ -84,6 +86,8 @@ canvas { display: none; }
 @media (max-aspect-ratio: 9/10) {
   .staged .stage { background-image: url(/desk/still-0-tall.webp); }
   .staged.night .stage { background-image: url(/desk/still-0-night-tall.webp); }
+  .staged:lang(es) .stage { background-image: url(/desk/es/still-0-tall.webp); }
+  .staged.night:lang(es) .stage { background-image: url(/desk/es/still-0-night-tall.webp); }
   .staged h1 span:first-child { left: 796px; top: 84px; }
   .staged h1 span:last-child { left: 796px; top: 222px; }
   .staged .spread h1 { font-size: 142px; line-height: 140px; }
@@ -109,7 +113,7 @@ canvas { display: none; }
 .go:disabled { opacity: .7; cursor: default; }
 .quiet { background: none; color: var(--ink); padding-inline: .4rem; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: .25em; }
 [hidden] { display: none !important; }
-.first .wander { position: absolute; bottom: auto; top: calc(100svh - 4.25rem); left: 50%; translate: -50%; pointer-events: auto; }
+.first .wander { position: absolute; white-space: nowrap; bottom: auto; top: calc(100svh - 4.25rem); left: 50%; translate: -50%; pointer-events: auto; }
 .links .wander { margin-top: .4rem; }
 .roam { position: absolute; inset: 0; }
 .roaming .stage { z-index: 4; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
