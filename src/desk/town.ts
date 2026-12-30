@@ -1,4 +1,5 @@
-import { CatmullRomCurve3, DoubleSide, Euler, Group, Matrix4, Mesh, PlaneGeometry, Quaternion, Vector3, type BufferGeometry, type ShaderMaterial, type Texture } from "three";
+import { CatmullRomCurve3, CircleGeometry, DoubleSide, Euler, Group, Matrix4, Mesh, PlaneGeometry, Quaternion, Vector3, type BufferGeometry, type ShaderMaterial, type Texture } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { loadPack } from "./meranto/pack.js";
 import { shared } from "./meranto/felt.js";
 import { SUN, baked, mat, mix, smoother, span } from "./light";
@@ -44,6 +45,15 @@ export async function makeTown(c: Context) {
   waves.forEach((w, i) => w.position.set(SEA.x, 0, SEA.z + .95 - .42 * i));
   const tide = (x: number, t: number) => { const a = mix(.050, .115, swell.value), q = x + -1 * .12 * Math.sin(t * .8 + 1); return .63 + a * Math.sin(q * 3.1 + 1.7 - t * .9) + a * .35 * Math.sin(q * 7.3 - t * 1.3 + 1); };
 
+  // its moon and stars, card by day and lit from behind at night: x, height, radius
+  const STARS = [[1.064, 2.466, 32], [1.056, 2.58, 39], [-0.151, 2.599, 19], [1.764, 1.852, 32], [-1.115, 2.239, 28], [-2.142, 1.945, 31], [1.832, 2.439, 24], [1.307, 1.875, 22], [-1.643, 1.752, 32], [-1.278, 1.944, 37], [1.639, 2.01, 40], [0.173, 2.36, 39], [1.94, 2.372, 23], [1.732, 2.019, 39], [-1.47, 1.881, 26], [-0.874, 2.293, 19]];
+  add(mergeGeometries(STARS.map(([x, y, r]) => new CircleGeometry(r * 0.0013, 12).translate(SEA.x + x, y, -2.525))), mat({}, /* glsl */ `uniform float uNight; varying vec2 vUv; void main() { gl_FragColor = vec4(mix(vec3(.93, .76, .33), vec3(1., .88, .56), uNight), 1.); }`));
+  add(new PlaneGeometry(1.8, 1.8).translate(SEA.x + 1.45, 2.28, -2.49), mat({ uWool: { value: c.wool } }, /* glsl */ `uniform sampler2D uWool; uniform float uNight; varying vec2 vUv;
+    void main() { vec2 p = (vUv - .5) * 1.8; float r = length(p), disc = 1. - smoothstep(.312, .318, r); float dip = 0.;
+      dip += 1. - smoothstep(.055, .062, length(p - vec2(-.09, .10))); dip += 1. - smoothstep(.034, .040, length(p - vec2(.12, .02))); dip += 1. - smoothstep(.043, .050, length(p - vec2(-.02, -.14)));
+      vec3 c = mix(vec3(.96, .92, .80), vec3(1., .95, .78), uNight) * (1. - .10 * dip) * (.97 + (texture2D(uWool, vUv * 1.5).r - .5) * .12) * (1. - .10 * smoothstep(.22, .315, r));
+      float halo = uNight * .42 * pow(1. - smoothstep(.30, .88, r), 2.); gl_FragColor = vec4(mix(vec3(1., .88, .62), c, disc), max(disc, halo)); }`, { transparent: true, depthWrite: false }), 1);
+
   // the sheet: an order, a boat, a sum, a plane
   const k = c.small ? 1.3 : 2, order = sheet(SLIP.w, SLIP.h, k, c.aniso, (p) => slip(p, c.words, 24)), rest = [22, 23].map((n) => sheet(SLIP.w, SLIP.h, 1, c.aniso, (p) => slip(p, c.words, n))), count = sheet(SLIP.w, SLIP.h, k, c.aniso, (p) => sum(p, c.words));
   const U = { uOrder: { value: order }, uSum: { value: count }, uWool: { value: c.wool }, uTurn: { value: 0 }, uWrite: { value: 0 }, uStamp: { value: 0 }, uBend: { value: 0 }, uSun: { value: SUN }, uTime: shared.uTime, uShade: { value: 1 } };
@@ -55,7 +65,7 @@ export async function makeTown(c: Context) {
         vec4 a = texture2D(uOrder, vUv), b = texture2D(uSum, vUv); float line = floor((1. - vUv.y) * 7.), on = step((line + vUv.x) / 7., uWrite);
         vec3 o = pow(a.rgb, vec3(2.2)), q = mix(c, pow(b.rgb, vec3(2.2)), b.a * on);
         vec2 s = vUv - vec2(.62, .17); s = mat2(.978, -.208, .208, .978) * s; float edge = abs(box(s, vec2(.27, .075)));
-        o = mix(o, vec3(.05, .30, .16), uStamp * (1. - smoothstep(.006, .010, edge)) * .85);
+        o = mix(o, vec3(.05, .30, .16), uStamp * max(1. - smoothstep(.006, .010, edge), step(box(s, vec2(.27, .075)), 0.) * smoothstep(.92, .80, a.g)) * .85);
         c = mix(o, q, uTurn);
       } else c *= .95;
       c *= 1. + (texture2D(uWool, vUv * 1.4).r - .5) * .06;

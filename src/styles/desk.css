@@ -190,10 +190,10 @@ canvas { display: none; }
 .total { margin-top: 1.25rem; font-weight: 600; }
 
 /* Meranto: what is left of the balance */
-.left { min-width: 0; max-width: 24rem; margin-top: 1.75rem; padding: 0; border: 0; } .left legend { padding: 0 0 .6rem; color: var(--quiet); font-size: .9375rem; }
-.left .sum { margin-top: .9rem; font: 850 clamp(3rem, 6vw, 4.5rem)/1.05 var(--slab); letter-spacing: -.05em; color: var(--ink); } .left .sum b { font-weight: inherit; }
-.left .sum .held, .left:has([value=held]:checked) .sum .free { display: none; } .left:has([value=held]:checked) .sum .held { display: inline; }
-.left ul { list-style: none; padding: 0; margin-top: .75rem; } .left li { display: flex; justify-content: space-between; padding: .5rem 0; border-top: 1px solid var(--rule); } .left:has([value=held]:checked) li.held { color: var(--red); font-weight: 650; }
+.month { min-width: 0; max-width: 24rem; margin-top: 1.75rem; padding: 0; border: 0; } .month legend { padding: 0 0 .6rem; color: var(--quiet); font-size: .9375rem; }
+.month .sum { margin-top: .9rem; font: 850 clamp(3rem, 6vw, 4.5rem)/1.05 var(--slab); letter-spacing: -.05em; color: var(--ink); } .month .sum b { font-weight: inherit; }
+.month .sum .held, .month:has([value=held]:checked) .sum .free { display: none; } .month:has([value=held]:checked) .sum .held { display: inline; }
+.month ul { list-style: none; padding: 0; margin-top: .75rem; } .month li { display: flex; justify-content: space-between; padding: .5rem 0; border-top: 1px solid var(--rule); } .month:has([value=held]:checked) li.held { color: var(--red); font-weight: 650; }
 
 /* Angel's Kitchen: the route of an order */
 .route { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
@@ -271,7 +271,7 @@ canvas { display: none; }
 /* The letter, on the desk again */
 .post { padding: clamp(4rem, 9vw, 7rem) var(--gut); background: linear-gradient(#0003, #0000 6rem), #8f6a49 url(/desk/wood.webp) center / cover; color: #fffaf0; --quiet: #fbead5; --rule: #fff5; } .night .post { background: linear-gradient(#0000 40%, #0005), #2a1d16 url(/desk/wood.webp) center / cover; background-blend-mode: normal, multiply; }
 .post h2, .post .index-list b { color: #fffdf4; } .post .index-list { margin-top: 1.5rem; } .post .inner > div > p { margin-top: 1rem; font-size: 1.125rem; }
-.desk-top { position: relative; } .desk-top .say { min-height: 1.6em; margin-top: 1.25rem; font-weight: 600; font-size: 1.125rem; }
+.desk-top { position: relative; } .desk-top .say { min-height: 1.6em; margin-bottom: 1rem; font-weight: 600; font-size: 1.125rem; }
 .letter { display: grid; gap: 1.1rem; padding: clamp(1.5rem, 4vw, 2.75rem); background: repeating-linear-gradient(#0000 0 33px, #b5c4de77 33px 34px), #fdfaf0; color: #33353d; box-shadow: 0 2px 3px #2a160840, 0 24px 44px #2a160866; transform: rotate(-.6deg); --ink: #1f2f73; }
 .letter label { display: grid; font-weight: 600; } .letter :is(input, textarea) { background: #fdfaf0d9; border-bottom-width: 1px; } .letter textarea { resize: vertical; } .letter button { justify-self: start; margin-top: .25rem; }
 .dart { position: absolute; z-index: 4; pointer-events: none; filter: drop-shadow(0 14px 10px #2a160855); }

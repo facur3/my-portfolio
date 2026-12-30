@@ -24,7 +24,7 @@ const cases = [["meranto", m], ["angels-kitchen", a], ["ultimo-crucero", c], ["p
         <p class="kind">{p.kind}</p>
         <p class="by">{p.role}. {p.stack}.</p>
         {id === "meranto" && (
-          <fieldset class="left">
+          <fieldset class="month">
             <legend>{m.ui.left[0]}</legend>
             <span class="flip"><label><input type="radio" name="left" value="free" checked />{m.ui.left[1]}</label><label><input type="radio" name="left" value="held" />{m.ui.left[2]}</label></span>
             <p class="sum"><b class="free">{t.lang === "es" ? "$1.260" : "$1,260"}</b><b class="held">$840</b></p>

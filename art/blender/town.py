@@ -65,8 +65,8 @@ def theatre():
     P = [(-2.77, 0), (-2.77, .45)] + [(2.77 * t, .45 + .34 * (1 - abs(t) ** 2.2)) for t in np.linspace(-.8, .8, 21)] + [(2.77, .45), (2.77, 0)] + [(2.45 - 4.9 * i / 48, -.0 - .13 * abs(math.sin(i * math.pi / 8))) for i in range(49)]
     out.append(place(slab(P, nv, .10, .012), (0, -1.19, 2.95))); out.append(place(slab([(.17 * (1 if i % 2 == 0 else .42) * math.sin(math.pi * i / 5), .17 * (1 if i % 2 == 0 else .42) * math.cos(math.pi * i / 5)) for i in range(10)][::-1], br, .04, .006), (0, -1.29, 3.42)))
     R = random.Random(5)
-    for i in range(16): r = R.uniform(.018, .04); out.append(lathe([(0, .012), (r, .01), (r, 0)], M('star', '#F0C04A'), 8, (R.uniform(-2.2, 2.2), 1.145, R.uniform(1.75, 2.65)), up))
-    out.append(lathe([(0, .03), (.30, .028), (.31, 0)], cr, 40, (1.45, 1.14, 2.28), up)); out.append(tube([(1.45, 1.13, 2.58), (1.45, 1.13, 2.86)], .008, br, 6))
+    for i in range(16): r = R.uniform(.018, .04); out.append(lathe([(r, 0), (r, .01), (0, .012)], M('star', '#F0C04A'), 8, (R.uniform(-2.2, 2.2), 1.145, R.uniform(1.75, 2.65)), up))
+    out.append(lathe([(.31, 0), (.30, .028), (0, .03)], cr, 40, (1.45, 1.14, 2.28), up)); out.append(tube([(1.45, 1.13, 2.58), (1.45, 1.13, 2.86)], .008, br, 6))
     # the liner, a silhouette in card, going down by the bow behind the last wave
     hull = slab([(-1.15, .30), (-1.0, 0), (.95, 0), (1.28, .42), (.6, .32), (-.8, .30)], M('t-hull', '#16224C', tex='grain'), .05); decks = [rect(1.45, .17, cr, .05, .006, -.12, .31), rect(1.1, .15, cr, .05, .006, -.16, .48)]
     fun = [place(rect(.17, .34, rd, .05), (-.52 + i * .36, 0, .62), (0, -.12, 0)) for i in range(3)]; win = [place(rect(.045, .05, M('t-lit', '#F6C861'), .02, 0), (-.74 + i * .115, -.045, .37)) for i in range(12)] + [place(rect(.045, .045, M('t-lit'), .02, 0), (-.60 + i * .115, -.045, .53)) for i in range(8)]

@@ -95,13 +95,13 @@ const dot = (i: number) => ({ cx: (i % COLS) + 0.5, cy: Math.floor(i / COLS) + 0
       </ul>
     </div>
     <div class="desk-top">
+      <p class="say" role="status"></p>
       <form class="letter" action="https://formspree.io/f/mqaeldol" method="POST" data-say={JSON.stringify([f.sending, f.sent, f.fail])}>
         <label>{f.name}<input name="name" autocomplete="name" required /></label>
         <label>{f.email}<input type="email" name="email" autocomplete="email" required /></label>
         <label>{f.message}<textarea name="message" rows="6" required></textarea></label>
         <button class="go">{f.send}</button>
       </form>
-      <p class="say" role="status"></p>
     </div>
   </div>
 </section>

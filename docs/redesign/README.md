@@ -45,7 +45,26 @@ Las URLs de los artículos, `/blog/`, `/resume.pdf`, `/cv-es.pdf`, las anclas (`
 
 ## Mediciones
 
-MEASURES
+`node art/tools/measure.mjs`, Chromium sin GPU (dibuja por software) y red limitada a 10 Mb/s con 80 ms de latencia.
+
+| | FCP | LCP | CLS | Datos, sin bajar por la página |
+|---|---|---|---|---|
+| Escritorio | 0,36 s | 0,36 s | 0,003 | 3,2 MB |
+| Celular | 0,31 s | 0,31 s | 0,006 | 3,1 MB |
+| Home anterior, escritorio | 0,31 s | 0,33 s | 0,0009 | 165 KB |
+
+- Primero aparece una imagen fija del escritorio (51 KB en celular, 91 KB en computadora) con los enlaces ya activos. La escena 3D se carga después y la reemplaza en el mismo encuadre.
+- **Es mucho más pesada que la home anterior.** Con ahorro de datos o movimiento reducido, la escena no se descarga.
+- La escena 3D se detiene cuando sale de la pantalla y baja la resolución si el equipo no llega. **Los FPS no están medidos en una GPU real.**
+- Sin JavaScript, con movimiento reducido y sin WebGL se ve la misma historia con imágenes fijas.
+- **Sin probar: Safari (incluido iPhone), Firefox y lectores de pantalla.**
+
+| Antes | Ahora |
+|---|---|
+| ![](captures/before-desktop.webp) | ![](captures/desktop.webp) |
+
+![](captures/story.webp)
+![](captures/mobile.webp)
 
 ## Qué falta y brief de arte
 
