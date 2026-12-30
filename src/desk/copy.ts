@@ -1,0 +1,56 @@
+/** Every word of the prototype, in both languages. Facts come from the current site, the CVs and the published articles. */
+export const copy = {
+  en: {
+    lang: "en", other: "es", otherLabel: "Español", title: "Facundo Rossi — From paper to products",
+    description: "Operations and data analyst in Buenos Aires who builds software. A desk, a stock book and the products that came out of it.",
+    nav: { projects: "Projects", experience: "Experience", writing: "Writing", resume: "Résumé", contact: "Contact", lamp: "Turn the desk lamp on or off", skip: "Skip to content", menu: "Main" },
+    cv: "/resume.pdf",
+    role: "Operations & data analyst who builds software.",
+    about: "I reconcile insurance data for US and UK teams at Pro Global. I also design and build my own products, for personal finance and for restaurants.",
+    study: "Systems Analysis at FIUBA. Buenos Aires.",
+    index: [
+      ["Projects", "Meranto, Angel’s Kitchen", "/#projects"],
+      ["Experience", "Pro Global, Los Hermanos", "/#experience"],
+      ["Résumé", "PDF in English", "/resume.pdf"],
+      ["GitHub", "facur3", "https://github.com/facur3"],
+      ["LinkedIn", "facur3", "https://www.linkedin.com/in/facur3/"],
+      ["Contact", "Write to me", "/#contact"],
+    ],
+    beats: [
+      { h: "It started with a stock book.", p: ["At Ferretería Los Hermanos the inventory lived on paper. I moved it to digital records, reconciled the cash every day and kept prices up to date.", "That is still how I work. I learn how the paper moves before I write any code."], note: "2023 to 2026. The entries on the page are examples." },
+      { h: "Then a different kind of entry.", p: ["A jacket, $60, in three payments. Your balance can’t tell you what that does to next month.", "So the note leaves the book and becomes a receipt."] },
+      { h: "One purchase, three months.", p: ["Each payment belongs to the month it falls due. Counting the full $60 today would be wrong, and so would counting it again when the card bill is paid.", "Those rules live in a TypeScript layer of their own, apart from the screens, where I can test them."], note: "Sample purchase." },
+      { h: "Meranto", p: ["A personal finance app for iPhone that shows what is left once cards, instalments and bills are set aside. It works offline and keeps its ledger on the phone.", "I designed it, built it with React Native, Expo and SQLite, and released it on the App Store."], links: [["Read the case study", "/blog/meranto/"], ["Visit Meranto", "https://meranto.pages.dev/en/"]] },
+    ],
+    alts: ["", "The open stock book, with entries written in pencil and the same list on a laptop.", "A note reading jacket, 60 dollars, three payments, outlined in pencil on the page.", "The receipt split in three, one strip under each month.", "A blue felt purse with a brass clasp, smiling, next to the calendar."],
+    end: { h: "The prototype stops here.", p: "Next on the desk: Angel’s Kitchen, Último Crucero, the Prospecting Calculator, experience, FIUBA and the letter that closes the story.", back: "Back to the first page" },
+    words: { store: "Clothing store", item: "Jacket", total: "$60", one: "$20", months: ["January", "February", "March"], sample: "Sample data", due: "Due on the 10th", stock: "Stock" },
+  },
+  es: {
+    lang: "es", other: "en", otherLabel: "English", title: "Facundo Rossi — Del papel a los productos",
+    description: "Analista de operaciones y datos en Buenos Aires que desarrolla software. Un escritorio, un cuaderno de stock y los productos que salieron de ahí.",
+    nav: { projects: "Proyectos", experience: "Experiencia", writing: "Artículos", resume: "CV", contact: "Contacto", lamp: "Prender o apagar la lámpara", skip: "Ir al contenido", menu: "Principal" },
+    cv: "/cv-es.pdf",
+    role: "Analista de operaciones y datos. También desarrollo software.",
+    about: "Concilio datos de seguros con equipos de Estados Unidos y Reino Unido en Pro Global. Además diseño y desarrollo mis propios productos, para finanzas personales y para restaurantes.",
+    study: "Análisis de Sistemas en FIUBA. Buenos Aires.",
+    index: [
+      ["Proyectos", "Meranto, Angel’s Kitchen", "/#projects"],
+      ["Experiencia", "Pro Global, Los Hermanos", "/#experience"],
+      ["CV", "PDF en español", "/cv-es.pdf"],
+      ["GitHub", "facur3", "https://github.com/facur3"],
+      ["LinkedIn", "facur3", "https://www.linkedin.com/in/facur3/"],
+      ["Contacto", "Escribime", "/#contact"],
+    ],
+    beats: [
+      { h: "Empezó con un cuaderno de stock.", p: ["En la Ferretería Los Hermanos el inventario vivía en papel. Lo pasé a registros digitales, cerraba la caja todos los días y mantenía los precios al día.", "Sigo trabajando así. Primero entiendo cómo circula el papel y después escribo código."], note: "2023 a 2026. Los renglones de la página son ejemplos." },
+      { h: "Después, otro tipo de anotación.", p: ["Una campera de $60 en tres cuotas. El saldo del banco no te dice qué le hace eso al mes que viene.", "Entonces la nota sale del cuaderno y se vuelve un ticket."] },
+      { h: "Una compra, tres meses.", p: ["Cada cuota pertenece al mes en que vence. Contar los $60 enteros hoy estaría mal, y volver a contarlos al pagar la tarjeta también.", "Esas reglas viven en su propia capa de TypeScript, separadas de las pantallas, donde las puedo probar."], note: "Compra de ejemplo." },
+      { h: "Meranto", p: ["Una app de finanzas personales para iPhone que muestra lo que queda después de separar tarjetas, cuotas y vencimientos. Funciona sin conexión y guarda los datos en el teléfono.", "La diseñé, la desarrollé con React Native, Expo y SQLite, y la publiqué en el App Store."], links: [["Leer el caso (en inglés)", "/blog/meranto/"], ["Ver Meranto", "https://meranto.pages.dev/"]] },
+    ],
+    alts: ["", "El cuaderno de stock abierto, con renglones escritos a lápiz y la misma lista en una notebook.", "Una nota que dice campera, 60 pesos, 3 cuotas, recuadrada a lápiz en la página.", "El ticket dividido en tres, una tira debajo de cada mes.", "Un monedero azul de fieltro con cierre de bronce, sonriendo, al lado del calendario."],
+    end: { h: "El prototipo termina acá.", p: "Lo que sigue en el escritorio: Angel’s Kitchen, Último Crucero, la Prospecting Calculator, la experiencia, FIUBA y la carta que cierra la historia.", back: "Volver a la primera página" },
+    words: { store: "Tienda de ropa", item: "Campera", total: "$60", one: "$20", months: ["Enero", "Febrero", "Marzo"], sample: "Datos de ejemplo", due: "Vence el 10", stock: "Stock" },
+  },
+};
+export type Copy = (typeof copy)["en"];
