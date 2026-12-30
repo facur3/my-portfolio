@@ -1,6 +1,7 @@
 ---
 import Layout from "./Layout.astro";
-const { title, description, pubDate } = Astro.props;
+const { title, description, pubDate, updatedDate } = Astro.props;
+const day = (d: Date) => d.toLocaleDateString(es ? "es-AR" : "en-US", { dateStyle: "long", timeZone: "UTC" });
 const es = Astro.url.pathname.includes("clean-architecture");
 ---
 
@@ -10,7 +11,7 @@ const es = Astro.url.pathname.includes("clean-architecture");
     <h1>{title}</h1>
     <p class="dek">{description}</p>
     <p class="when">
-      Facundo Rossi, <time datetime={pubDate.toISOString().slice(0, 10)}>{pubDate.toLocaleDateString(es ? "es-AR" : "en-US", { dateStyle: "long", timeZone: "UTC" })}</time>
+      Facundo Rossi, <time datetime={pubDate.toISOString().slice(0, 10)}>{day(pubDate)}</time>{updatedDate && <>. {es ? "Actualizado el" : "Updated"} <time datetime={updatedDate.toISOString().slice(0, 10)}>{day(updatedDate)}</time></>}
     </p>
     <div class="prose"><slot /></div>
     <p class="links">

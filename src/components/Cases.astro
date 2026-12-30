@@ -2,10 +2,19 @@
 /** The projects, one by one. Each demo is drawn already solved, then src/desk/labs.ts takes over. */
 import { Image } from "astro:assets";
 import shot from "../assets/images/prospecting-calculator.png";
+import spent from "../assets/images/shots/meranto-spent.jpg";
+import available from "../assets/images/shots/meranto-available.jpg";
+import activity from "../assets/images/shots/meranto-activity.jpg";
+import kds from "../assets/images/shots/angels-kds.jpg";
+import kiosk from "../assets/images/shots/angels-kiosk.jpg";
+import store from "../assets/images/shots/angels-store.jpg";
+import tv from "../assets/images/shots/crucero-tv.jpg";
+import phone from "../assets/images/shots/crucero-phone.jpg";
 import type { copy } from "../desk/copy";
 import { count, curve, instalments, money, odds, percent } from "../desk/sums";
 interface Props { t: (typeof copy)["en"] }
 const { t } = Astro.props, w = t.work, { meranto: m, angels: a, crucero: c, calc: k } = w;
+const shots = { meranto: [spent, available, activity], "angels-kitchen": [kds, kiosk, store], "ultimo-crucero": [tv, phone] } as const;
 const out = (href: string) => (href.startsWith("http") ? { rel: "noopener" } : {});
 const parts = instalments(6000, 3), o = odds(5000, 50, 100);
 const spots: Record<string, [number, number]> = { web: [96, 66], kiosk: [96, 254], pay: [320, 44], api: [320, 160], db: [320, 288], kds: [532, 160] };
@@ -110,6 +119,17 @@ const cases = [["meranto", m], ["angels-kitchen", a], ["ultimo-crucero", c], ["p
           </div>
           <p class="aside">{k.ui.note}</p>
         </form>
+      )}
+      {id in shots && (
+        <figure class="shots">
+          <div class="strip" tabindex="0" role="group" aria-label={`${p.h}. ${w.shots.note}`}>
+          {shots[id as keyof typeof shots].map((src, i) => {
+            const share = src.width / src.height, wide = id === "angels-kitchen" && i === 0;
+            return <Image class={wide ? "wide" : undefined} src={src} alt={w.shots[id as keyof typeof shots][i]} widths={share > 1 ? [480, 800, 1200, 2000] : [320, 480, 780]} sizes={share > 1 ? `(max-width: 700px) 40rem, ${wide ? 1120 : 720}px` : "(max-width: 700px) 60vw, 340px"} quality={78} style={`--share:${share.toFixed(3)}`} />;
+          })}
+          </div>
+          <figcaption>{w.shots.note}</figcaption>
+        </figure>
       )}
       {id === "prospecting-calculator" && <Image class="shot" src={shot} alt={k.shot} widths={[640, 1280]} sizes="(max-width: 1160px) 92vw, 1120px" quality={80} />}
     </article>

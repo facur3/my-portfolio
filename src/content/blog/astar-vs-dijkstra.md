@@ -2,6 +2,7 @@
 title: "A* vs. Dijkstra on a city grid"
 description: "I compared three routing algorithms by counting how many intersections they visited and timing each search."
 pubDate: 2025-12-20
+updatedDate: 2026-12-30
 tags: ["Java", "Algorithms", "Data Structures", "Performance"]
 ---
 
@@ -45,7 +46,7 @@ This is where A* shines:
 | **Dijkstra** | 900        | ~15       |
 | **Floyd-Warshall** | All | ~12,000   |
 
-**A* reduces exploration by 60%** compared to Dijkstra by using the Manhattan heuristic to guide the search toward the goal.
+**A* reduces exploration by more than 60%** compared to Dijkstra by using the Manhattan heuristic to guide the search toward the goal.
 
 ### Large Maps (30×15 with obstacles)
 
@@ -70,8 +71,9 @@ private int manhattanDistance(Node current, Node goal) {
 
 Dijkstra is preferable when:
 - You need paths to **all nodes** (single-source shortest path)
-- The graph has **negative weights** (A* requires non-negative)
 - There's **no good heuristic** available
+
+Neither of them is safe with **negative weights**: both assume that going further never makes a route cheaper. That case needs **Bellman-Ford**.
 
 ## Dynamic Traffic Adaptation
 

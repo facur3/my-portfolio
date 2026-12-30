@@ -70,12 +70,17 @@ Las URLs de los artículos, `/blog/`, `/resume.pdf`, `/cv-es.pdf`, las anclas (`
 
 | Recurso | Pedido |
 |---|---|
-| Pantallas reales de Meranto | 5 capturas de iPhone sin recortar, con datos de ejemplo: inicio, cuotas, calendario, alta de gasto, tarjetas. Más un video de 10 a 15 s cargando un gasto. |
-| Angel's Kitchen | Capturas del menú, la caja y la pantalla de cocina con pedidos ficticios. |
-| Último Crucero | 3 capturas de la TV y 3 del celular en partida. |
 | Retrato (opcional) | Foto horizontal con luz de ventana desde la izquierda, fondo claro, 3000 px o más. |
 
 Nada de esto se reemplaza con imágenes inventadas.
+
+## De dónde salen las capturas de los proyectos
+
+Son las aplicaciones reales, ejecutadas en copias temporales de sus repositorios y con datos ficticios. Están en `src/assets/images/shots/`.
+
+- **Meranto**: el código de la app, abierto en un navegador con su versión web y una base en memoria. No es un iPhone: si más adelante hay capturas del teléfono, conviene cambiarlas. Hubo que corregir en la copia una carrera de `expo-sqlite` al iniciar en web.
+- **Angel's Kitchen**: el modo demo de la pantalla de cocina, sin su pedido de prueba con texto largo; el kiosco con un menú de prueba; y la tienda.
+- **Último Crucero**: una sala local con cinco pasajeros. La dirección de red es inventada.
 
 ## Rehacer los recursos
 
@@ -101,9 +106,7 @@ Hace falta Python con `bpy`, `numpy`, `opencv-python` y `pillow`, además de Pla
 | `src/desk/copy.ts` | Todos los textos, en inglés y español. |
 | `art/blender/` | Los modelos y la luz, generados por código. |
 
-## Para revisar en los artículos
+## Correcciones en los artículos
 
-No cambié el texto de los artículos. Hay dos puntos para corregir o confirmar:
-
-- `astar-vs-dijkstra` recomienda Dijkstra con pesos negativos. Dijkstra no sirve en ese caso; corresponde Bellman-Ford.
-- `tfidf-plagiarism-detection` afirma 92 % de precisión y 5 % de falsos positivos. No encontré con qué respaldarlo.
+- `astar-vs-dijkstra` recomendaba Dijkstra con pesos negativos. **Corregido:** en ese caso corresponde Bellman-Ford.
+- `tfidf-plagiarism-detection` afirmaba 92 % de precisión y 5 % de falsos positivos sin respaldo, y describía TF-IDF aunque el repositorio compara secuencias de palabras. **Corregido:** se reescribió sobre el código real y con las mediciones de `docs/plagiarism-benchmark.py`.

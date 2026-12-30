@@ -232,6 +232,9 @@ canvas { display: none; }
 .pan .big b { display: block; font: 850 clamp(3.5rem, 9vw, 6.5rem)/1 var(--slab); letter-spacing: -.05em; color: var(--ink); }
 .found { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 2rem; } .found .big, .found svg { grid-column: 1 / -1; } .found p:not(.big) b { font-size: 1.35rem; color: var(--ink); }
 .found svg { width: 100%; height: auto; max-height: 11rem; } .axis, .mid, .line { fill: none; vector-effect: non-scaling-stroke; } .axis { stroke: var(--quiet); stroke-width: 1; } .mid { stroke: var(--rule); stroke-dasharray: 4 5; } .line { stroke: #a9781f; stroke-width: 3.5; } .night .line { stroke: #f0c46a; }
+.shots { grid-column: 1 / -1; margin: 1.5rem 0 0; } .shots figcaption { margin-top: .75rem; font-size: .9375rem; }
+.strip { display: flex; flex-wrap: wrap; gap: 1.25rem; } .strip img { flex: var(--share) 1 0; width: 0; height: auto; aspect-ratio: var(--share); border-radius: 3px; box-shadow: 0 0 0 1px #1f2f7326; } .strip .wide { flex: 1 0 100%; } #meranto .strip { max-width: 58rem; }
+@media (max-width: 700px) { .strip { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(50% - 50vw); padding: 2px 4vw .5rem; gap: .9rem; } .strip img, .strip .wide { flex: none; width: auto; height: 27rem; max-width: none; } #angels-kitchen .strip img { height: 15rem; } #ultimo-crucero .strip img { height: 19rem; } }
 .shot { display: block; grid-column: 1 / -1; width: 100%; height: auto; margin-top: 1.5rem; }
 
 .more { margin-top: clamp(3.5rem, 7vw, 6rem); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); padding-top: 1.75rem; border-top: 3px solid var(--ink); }
