@@ -1,0 +1,107 @@
+---
+/** Work, studies, writing and the letter. */
+import { Image } from "astro:assets";
+import face from "../assets/images/yo.jpeg";
+import type { copy } from "../desk/copy";
+import { A, B, COLS, ROWS, city, search } from "../desk/sums";
+import Posts from "./Posts.astro";
+interface Props { t: (typeof copy)["en"] }
+const { t } = Astro.props, x = t.exp, d = x.demo, e = t.edu, f = t.contact, es = t.lang === "es";
+// Invented lines, as three people might type them: [raw, reconciled]
+const n = (en: string, sp: string) => (es ? sp : en);
+const rows = [
+  [["dmo 0412 ", "DMO-0412"], ["3/2/26", "2026-03-02"], ["1200", n("1,200.00", "1.200,00")], ["$1,200.00", n("1,200.00", "1.200,00")], ""],
+  [["DMO0413", "DMO-0413"], ["March 2", "2026-03-02"], ["845,50", n("845.50", "845,50")], ["845.5", n("845.50", "845,50")], ""],
+  [["dmo-414", "DMO-0414"], ["02.03.26", "2026-03-02"], ["USD 2,310", n("2,310.00", "2.310,00")], ["2130", n("2,130.00", "2.130,00")], n("180.00", "180,00")],
+] as const;
+const walls = city(11), runs = [["Dijkstra", search(walls, false)], ["A*", search(walls, true)]] as const;
+const box = (list: number[]) => list.map((i) => `M${i % COLS} ${Math.floor(i / COLS)}h1v1h-1Z`).join("");
+const line = (list: number[]) => "M" + list.map((i) => `${(i % COLS) + 0.5} ${Math.floor(i / COLS) + 0.5}`).join("L");
+const dot = (i: number) => ({ cx: (i % COLS) + 0.5, cy: Math.floor(i / COLS) + 0.5 });
+---
+
+<section id="experience" class="sheet" aria-labelledby="exp-h" tabindex="-1">
+  <h2 id="exp-h">{x.h}</h2>
+  <div class="jobs">
+    {x.jobs.map(([where, what, when, text]) => (
+      <article><h3>{where}</h3><p class="kind">{what}</p><p class="when">{when}</p><p>{text}</p></article>
+    ))}
+  </div>
+  <figure class="recon">
+    <figcaption>
+      <b>{d.h}</b>
+      <span class="flip"><label><input type="radio" name="recon" value="raw" />{d.raw}</label><label><input type="radio" name="recon" value="clean" checked />{d.clean}</label></span>
+    </figcaption>
+    <div class="scroll"><table>
+      <thead><tr>{d.head.map((h) => <th scope="col">{h}</th>)}<th scope="col"><span class="sr">{d.clean}</span></th></tr></thead>
+      <tbody>{rows.map(([a, b, c, g, off]) => <tr class:list={{ off: off }}>{[a, b, c, g].map(([raw, ok]) => <td><span class="raw">{raw}</span><span class="ok">{ok}</span></td>)}<td><span class="ok">{off ? `${d.off} ${off}` : d.ok}</span></td></tr>)}</tbody>
+    </table></div>
+    <p class="aside">{d.note}</p>
+  </figure>
+</section>
+
+<section class="squared" aria-labelledby="edu-h">
+  <div class="inner">
+    <div>
+      <h2 id="edu-h">{e.h}</h2>
+      <h3>{e.school}</h3>
+      <p>{e.degree}</p>
+      <p>{e.lang}</p>
+      <p class="gap">{e.p}</p>
+      <p class="links"><a href={e.link[1]}>{e.link[0]}</a></p>
+    </div>
+    <div class="maps" data-lab="maps">
+      {runs.map(([name, r]) => (
+        <figure>
+          <svg viewBox={`-.1 -.1 ${COLS + 0.2} ${ROWS + 0.2}`} role="img" aria-label={`${name}: ${r.seen.length} ${e.ui.seen}, ${r.path.length - 1} ${e.ui.cost}`}>
+            <path class="seen" d={box(r.seen)} /><path class="walls" d={box(walls.flatMap((w, i) => (w ? [i] : [])))} /><path class="path" d={line(r.path)} /><circle {...dot(A)} r=".55" /><circle {...dot(B)} r=".55" />
+          </svg>
+          <figcaption><b>{name}</b> <span><b data-is="seen">{r.seen.length}</b> {e.ui.seen}, <b data-is="cost">{r.path.length - 1}</b> {e.ui.cost}</span></figcaption>
+        </figure>
+      ))}
+      <p class="acts" hidden><button type="button" class="go" data-new>{e.ui.walls}</button><button type="button" class="quiet" data-run>{e.ui.run}</button></p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet two" aria-labelledby="about-h">
+  <div id="about-me" tabindex="-1">
+    <h2 id="about-h">{t.about.h}</h2>
+    <Image class="face" src={face} alt={t.about.alt} width={320} height={320} fit="cover" quality={80} />
+    <p>{t.about.p}</p>
+  </div>
+  <div id="skills" tabindex="-1">
+    <h2>{t.skills.h}</h2>
+    <dl class="skills">{t.skills.list.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+  </div>
+</section>
+
+<section id="writing" class="sheet" aria-labelledby="writing-h" tabindex="-1">
+  <h2 id="writing-h">{t.writing.h}</h2>
+  <Posts limit={4} lang={t.lang} level="h3" />
+  <p class="links"><a href="/blog/">{t.writing.all}</a></p>
+</section>
+
+<section id="contact" class="post" aria-labelledby="contact-h" tabindex="-1">
+  <div class="inner">
+    <div>
+      <h2 id="contact-h">{f.h}</h2>
+      <p>{f.p}</p>
+      <ul class="index-list">
+        <li><a href="mailto:facurossi33@gmail.com"><b>Email</b><span>facurossi33@gmail.com</span></a></li>
+        <li><a href="https://www.linkedin.com/in/facur3/" rel="noopener"><b>LinkedIn</b><span>facur3</span></a></li>
+        <li><a href="https://github.com/facur3" rel="noopener"><b>GitHub</b><span>facur3</span></a></li>
+        <li><a href={t.cv}><b>{f.cv}</b><span>PDF</span></a></li>
+      </ul>
+    </div>
+    <div class="desk-top">
+      <form class="letter" action="https://formspree.io/f/mqaeldol" method="POST" data-say={JSON.stringify([f.sending, f.sent, f.fail])}>
+        <label>{f.name}<input name="name" autocomplete="name" required /></label>
+        <label>{f.email}<input type="email" name="email" autocomplete="email" required /></label>
+        <label>{f.message}<textarea name="message" rows="6" required></textarea></label>
+        <button class="go">{f.send}</button>
+      </form>
+      <p class="say" role="status"></p>
+    </div>
+  </div>
+</section>

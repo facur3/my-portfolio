@@ -118,7 +118,7 @@ export function note(p: Pen) {
   p.fillText("3 cuotas", x + w / 2, y + 354);
   p.textAlign = "left";
 }
-export interface Words { store: string; item: string; total: string; one: string; months: string[]; sample: string; due: string; stock: string }
+export interface Words { store: string; item: string; total: string; one: string; months: string[]; sample: string; due: string; stock: string; kiosk: string; web: string; beef: string; ready: string; fresh: string; order: string; pay: string; sum: string[] }
 /** The same purchase, printed. Each third is one instalment. */
 export function receipt(p: Pen, t: Words) {
   const { w, h } = NOTE, third = h / 3;
@@ -204,4 +204,106 @@ export function tableRows(p: Pen) {
     p.fillStyle = "#3e62c2";
     p.fillRect(700, y + 20, Math.min(300, 14 + (parseFloat(n) || 0)), 18);
   });
+}
+
+/** The sheet that travels: 560 × 792, an A6 slip. */
+export const SLIP = { w: 560, h: 792 };
+export function slip(p: Pen, t: Words, number: number) {
+  const { w, h } = SLIP, ours = number === 24;
+  p.fillStyle = "#f8f5ea";
+  p.fillRect(0, 0, w, h);
+  p.textBaseline = "alphabetic";
+  p.fillStyle = "#26272c";
+  p.font = `900 118px ${SLAB}`;
+  p.letterSpacing = "-4px";
+  p.fillText(`#0${number}`, 38, 142);
+  p.letterSpacing = "0px";
+  p.font = `650 34px ${PRINT}`;
+  p.fillText(ours ? t.kiosk : t.web, 42, 200);
+  p.strokeStyle = "#26272c";
+  p.lineWidth = 4;
+  line(p, 40, 232, w - 40, 232);
+  (ours ? [["4", t.beef], ["2", "Caprese"]] : number === 22 ? [["6", t.beef]] : [["3", "Caprese"], ["3", t.beef]]).forEach(([n, a], i) => {
+    p.font = `800 62px ${SLAB}`;
+    p.fillText(n, 42, 322 + i * 92);
+    p.font = `600 50px ${PRINT}`;
+    p.fillText(a, 118, 320 + i * 92);
+  });
+  p.lineWidth = 2;
+  p.setLineDash([9, 9]);
+  line(p, 40, 470, w - 40, 470);
+  p.setLineDash([]);
+  if (ours) {
+    p.save();
+    p.translate(w * .62, h * .83);
+    p.rotate(-.21);
+    p.fillStyle = "#c9c3b2";
+    p.textAlign = "center";
+    p.font = `800 58px ${SLAB}`;
+    p.fillText(t.ready, 0, 21);
+    p.restore();
+  }
+}
+/** The sum behind one pan, with the calculator's own formula. Ink on nothing: the paper is the sheet's. */
+export function sum(p: Pen, t: Words) {
+  p.textBaseline = "alphabetic";
+  p.fillStyle = INK;
+  p.strokeStyle = INK;
+  const rows: [string, number][] = [[t.sum[0], 40], [t.sum[1], 40], [t.sum[2], 40], ["√100 = 10", 40], ["1 − (1 − 1/5000)^500", 34], [t.sum[3], 60], [t.sum[4], 36]];
+  rows.forEach(([a, size], i) => {
+    p.font = `400 ${size}px ${HAND}`;
+    p.lineWidth = 1;
+    p.fillText(a, 44, 80 + i * 107);
+    p.strokeText(a, 44, 80 + i * 107);
+  });
+  p.lineWidth = 3;
+  line(p, 40, 80 + 3.36 * 107, 516, 80 + 3.36 * 107);
+}
+export const DISPLAY = { w: 460, h: 320 };
+export function orders(p: Pen, t: Words) {
+  p.fillStyle = "#eef1f6";
+  p.fillRect(0, 0, 460, 320);
+  p.textBaseline = "alphabetic";
+  [["#023", t.ready, "#2f7a4d"], ["#024", t.fresh, "#2549a8"], ["#025", t.fresh, "#2549a8"]].forEach(([n, s, c], i) => {
+    const x = 14 + i * 148;
+    p.fillStyle = "#fff";
+    p.fillRect(x, 14, 136, 292);
+    p.fillStyle = c;
+    p.fillRect(x, 14, 136, 62);
+    p.fillStyle = "#fff";
+    p.font = `800 34px ${SLAB}`;
+    p.fillText(n, x + 12, 57);
+    p.fillStyle = "#30333b";
+    for (let k = 0; k < 3; k++) p.fillRect(x + 12, 104 + k * 34, 60 + ((k * 37 + i * 23) % 50), 12);
+    p.fillStyle = c;
+    p.font = `700 24px ${PRINT}`;
+    p.fillText(s, x + 12, 282);
+  });
+}
+export function kiosk(p: Pen, t: Words) {
+  const w = 460, h = 667;
+  p.fillStyle = "#fbf8ef";
+  p.fillRect(0, 0, w, h);
+  p.fillStyle = "#c8402f";
+  p.fillRect(0, 0, w, 110);
+  p.fillStyle = "#fff";
+  p.textBaseline = "alphabetic";
+  p.font = `800 46px ${SLAB}`;
+  p.fillText(t.order, 30, 74);
+  for (let i = 0; i < 6; i++) {
+    const x = 30 + (i % 2) * 208, y = 140 + Math.floor(i / 2) * 138;
+    p.fillStyle = "#fff";
+    p.fillRect(x, y, 192, 122);
+    p.fillStyle = "#d9a35a";
+    p.beginPath();
+    p.arc(x + 96, y + 78, 46, Math.PI, 0);
+    p.fill();
+  }
+  p.fillStyle = "#2f7a4d";
+  p.fillRect(30, 570, 400, 72);
+  p.fillStyle = "#fff";
+  p.font = `700 34px ${PRINT}`;
+  p.textAlign = "center";
+  p.fillText(t.pay, w / 2, 618);
+  p.textAlign = "left";
 }

@@ -9,7 +9,8 @@
 ### Features
 
 - **Responsive Design**: Fully optimized for desktops, tablets, and smartphones.
-- **Dark/Light Theme Toggle**: Easily switch themes based on preference.
+- **Desk lamp**: Day or night, remembered between visits.
+- **English and Spanish**
 - **Project Showcase**: Interactive examples and technical case studies with sample data.
 - **Interactive Contact Form**: Users can send messages directly from the site.
 - **Smooth Animations**: Provides a seamless user experience.
@@ -18,8 +19,8 @@
 ## 🛠 Technologies Used
 
 - **Framework:** [Astro](https://astro.build)
-- **Styling:** [Tailwind CSS](https://tailwindcss.com)
-- **3D:** [Three.js](https://threejs.org/) with a static fallback
+- **3D:** [Three.js](https://threejs.org/) in the browser, [Blender](https://www.blender.org/) for the models and baked light. Without WebGL or with reduced motion, the page shows stills.
+- **How it was made:** [docs/redesign](./docs/redesign/README.md)
 - **Deployment:** [Vercel](https://vercel.com)
 
 

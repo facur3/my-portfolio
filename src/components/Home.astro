@@ -1,0 +1,100 @@
+---
+/** The page: the desk and its story first, then everything it stands for, in plain HTML. */
+import "@fontsource-variable/playwrite-ar";
+import { copy } from "../desk/copy";
+import Bar from "./Bar.astro";
+import Cases from "./Cases.astro";
+import Foot from "./Foot.astro";
+import Head from "./Head.astro";
+import Person from "./Person.astro";
+interface Props { lang: "en" | "es" }
+const t = copy[Astro.props.lang] as (typeof copy)["en"], en = t.lang === "en", x = t.explore;
+const out = (href: string) => (href.startsWith("http") ? { rel: "noopener" } : {});
+const last = t.beats.length - 1, goes: Record<string, string> = { kitchen: "#angels-kitchen", sea: "#ultimo-crucero", mine: "#prospecting-calculator", letter: "#contact" };
+---
+
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <Head title={t.title} description={t.description} lang={t.lang} profile alternates={{ en: "/", es: "/es/", "x-default": "/" }} />
+    <script is:inline>
+      // The live desk is an enhancement: without WebGL 2, with reduced motion or with data saving on, the page stays as written.
+      (() => {
+        const force = new URLSearchParams(location.search).has("motion");
+        if ("DecompressionStream" in window && !navigator.connection?.saveData && (force || !matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("staged");
+        else return;
+        const l = document.createElement("link");
+        l.rel = "preload"; l.as = "image"; l.fetchPriority = "high";
+        l.href = `/desk/still-0${document.documentElement.classList.contains("night") ? "-night" : ""}${innerWidth / innerHeight < 0.9 ? "-tall" : ""}.webp`;
+        document.head.append(l);
+      })();
+    </script>
+  </head>
+  <body>
+    <Bar {t} home={en ? "/" : "/es/"} other={en ? "/es/" : "/"} />
+    <main id="start" tabindex="-1">
+      <div class="story" data-words={JSON.stringify(t.words)}>
+        <div class="stage">
+          <canvas aria-hidden="true"></canvas>
+          <div class="spread" id="spread">
+            <h1><span>Facundo</span> <span>Rossi</span></h1>
+            <div class="who">
+              <p class="role">{t.role}</p>
+              <p>{t.intro}</p>
+              <p>{t.study}</p>
+            </div>
+            <ul class="index">
+              {t.index.map(([name, what, href]) => <li><a href={href} {...out(href)}><b>{name}</b> <span>{what}</span></a></li>)}
+            </ul>
+          </div>
+          <div class="roam" role="group" aria-label={x.open} hidden>
+            {Object.entries(x.spots).map(([key, [name, what, act]]) => (
+              <div class="spot" data-spot={key}>
+                <button type="button" aria-expanded="false"><span>{name}</span></button>
+                <div class="tag" hidden><b>{name}</b><p>{what}</p>{goes[key] ? <a href={goes[key]}>{act}</a> : <button type="button" data-act={key}>{act}</button>}</div>
+              </div>
+            ))}
+            <p class="hint"><span>{x.hint}</span>
+              {[[-1, x.prev, "M15 5 8 12l7 7"], [1, x.next, "m9 5 7 7-7 7"]].map(([by, label, d]) => <button type="button" class="step" data-by={by} aria-label={label as string}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d as string} /></svg></button>)}
+              <button type="button" class="leave">{x.close}</button></p>
+          </div>
+        </div>
+        <div class="beat first" data-beat><button type="button" class="wander" hidden>{x.open}</button></div>
+        {t.beats.map((b, i) => (
+          <section class:list={["beat", i % 2 ? "left" : "right"]} data-beat aria-labelledby={`b${i}`}>
+            <picture class="still">
+              <source srcset={`/desk/still-${i + 1}-tall.webp`} media="(max-width: 700px)" />
+              <img src={`/desk/still-${i + 1}.webp`} alt={t.alts[i + 1]} width="1440" height="900" loading="lazy" decoding="async" />
+            </picture>
+            <div class="pin"><div class="card">
+              <h2 id={`b${i}`}>{b.h}</h2>
+              {b.p.map((p) => <p>{p}</p>)}
+              {"links" in b && b.links && <p class="links">{b.links.map(([label, href]) => <a href={href} {...out(href)}>{label}</a>)}{i === last && <button type="button" class="wander" hidden>{x.open}</button>}</p>}
+              {"note" in b && b.note && <p class="aside">{b.note}</p>}
+            </div></div>
+          </section>
+        ))}
+      </div>
+      <div class="after"><Cases {t} /><Person {t} /></div>
+    </main>
+    <Foot back={t.top} />
+    <script is:inline>
+      // Sets the page's words over the still, so the links work before the desk is live. The numbers are the opening camera, see art/tools/stills.mjs.
+      (() => {
+        const d = document.documentElement, s = document.getElementById("spread");
+        if (!d.classList.contains("staged")) return;
+        const place = () => {
+          if (d.classList.contains("alive")) return;
+          const w = innerWidth, b = s.parentElement.clientHeight, tall = w / b < 0.9, [iw, ih, m] = tall ? [430, 932, "0.543606,0.0059189,0,-0.0000027,-0.0462122,0.376181,0,-0.0001751,0,0,1,0,-393.425,233.079,0,1"] : [1440, 900, "0.573428,0.0111611,0,-0.0000053,-0.154683,0.399011,0,-0.0001924,0,0,1,0,253.229,229.132,0,1"], k = Math.max(w / iw, b / ih);
+          s.style.transform = `translate(${(w - iw * k) / 2}px,${(b - ih * k) / 2}px) scale(${k}) matrix3d(${m})`;
+        };
+        place();
+        addEventListener("resize", place);
+      })();
+    </script>
+    <script>
+      import "../desk/story";
+      import "../desk/labs";
+    </script>
+  </body>
+</html>

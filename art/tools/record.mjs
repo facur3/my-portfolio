@@ -8,14 +8,14 @@ const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM || import.meta.ur
 const [out, origin = "http://localhost:4321", w = 1280, h = 800, dpr = 1] = process.argv.slice(2);
 const FPS = 30, WORKERS = 4, dir = mkdtempSync(tmpdir() + "/film-");
 // [seconds, story time at the end of them]: read, scroll, read, and at the end all the way back at once
-const CUT = [[1.5, 0], [3.4, 1.35], [1.2, 1.78], [2.6, 2.44], [0.5, 2.46], [2.8, 3.1], [0.6, 3.12], [1.8, 3.58], [0.8, 3.6], [2.6, 4.32], [0.9, 4.6], [1.0, 4.62], [2.4, 0], [1.0, 0]];
+const CUT = [[1.5, 0], [3.2, 1.35], [0.9, 1.78], [2.4, 2.44], [2.8, 3.1], [1.8, 3.6], [2.4, 4.32], [0.7, 4.6], [2.6, 5.22], [1.4, 5.64], [2.8, 6.2], [1.6, 6.68], [2.4, 7.12], [1.8, 7.6], [3.4, 8.9], [0.8, 9], [2.6, 0], [0.8, 0]];
 const ease = (k) => k * k * (3 - 2 * k), total = Math.round(CUT.reduce((s, c) => s + c[0], 0) * FPS);
 const at = (f) => { let t = f / FPS, from = 0; for (const [d, to] of CUT) { if (t <= d) return from + (to - from) * ease(t / d); t -= d; from = to; } return from; };
 await Promise.all([...Array(WORKERS)].map(async (_, k) => {
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });   // one each: pages of one browser share a single GPU process
   const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: +dpr, colorScheme: "light" });
-  await page.goto(`${origin}/lab/paper/?motion`);
-  await page.waitForSelector(".alive", { timeout: 60000 });
+  await page.goto(`${origin}/?motion`);
+  await page.waitForFunction(() => window.desk?.ready(), null, { timeout: 60000 });
   await page.waitForTimeout(600);
   await page.evaluate(() => window.desk.rest(true));
   const step = (T) => page.evaluate((T) => {

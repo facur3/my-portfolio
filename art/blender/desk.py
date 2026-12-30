@@ -58,22 +58,24 @@ def export(path, objs):
     for o in objs: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_materials='PLACEHOLDER', export_attributes=True, export_apply=False)
 
+def bake_all(O, out, q, size, day, night, keep):
+    """Colour once, light by day and by night, then one mesh per finish, all on the same atlas."""
+    os.makedirs(out, exist_ok=True); props = join(O['props'], 'props'); unwrap(props); O['props'] = props
+    for m in bpy.data.materials: m.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 0
+    for k in ('props', 'desk'): w, h = size[k]; np.save(f'{out}/{k}-color.npy', shoot(O[k], image(k + 'c', int(w * 2 * q), int(h * 2 * q)), {'COLOR'}, 4).astype(np.float16)); print('color', k, flush=True)
+    for scheme, setup in (('day', day), ('night', night)):
+        for o in list(bpy.data.objects):
+            if o.type == 'LIGHT' or o.visible_diffuse is False: bpy.data.objects.remove(o)
+        setup()
+        for k, (w, h) in size.items(): np.save(f'{out}/{k}-{scheme}.npy', shoot(O[k], image(k + scheme, int(w * q), int(h * q)), {'DIRECT', 'INDIRECT'}, max(27, int(64 * q))).astype(np.float16)); print(scheme, k, flush=True)
+    kinds = {}; bpy.ops.object.select_all(action='DESELECT'); props.select_set(True); bpy.context.view_layer.objects.active = props; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='MATERIAL'); bpy.ops.object.mode_set(mode='OBJECT')
+    for o in list(bpy.context.selected_objects): kinds.setdefault(o.material_slots[o.data.polygons[0].material_index].material['kind'], []).append(o)
+    done = [join(v, k) for k, v in kinds.items()]; export(f'{out}/desk.glb', done + [O[k] for k in keep]); print('done', flush=True)
+
 if __name__ == '__main__':
     mode, out = sys.argv[1], sys.argv[2]; s = reset(); O = build()
     if mode in ('preview', 'preview-night'):
         w, h, n = [int(v) for v in sys.argv[3:6]] if len(sys.argv) > 5 else (960, 600, 24); (night if 'night' in mode else day)(); place(pencil(), (.35, -1.15, .36), (0, 0, .5)); camera(**HERO) if 'far' not in sys.argv else camera((11, -7, 8.5), (11, .3, 0), 34); render(out, w, h, n)
     if mode == 'bake':
-        q = float(sys.argv[3]) if len(sys.argv) > 3 else 1; os.makedirs(out, exist_ok=True); props = join(O['props'], 'props'); unwrap(props); O['props'] = props
-        for m in bpy.data.materials: m.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 0
-        size = dict(props=(2048, 2048), desk=(2048, 1024), page_l=(384, 512), page_r=(384, 512), calendar=(256, 128))
-        for k in ('props', 'desk'): w, h = size[k]; np.save(f'{out}/{k}-color.npy', shoot(O[k], image(k + 'c', int(w * 2 * q), int(h * 2 * q)), {'COLOR'}, 4).astype(np.float16)); print('color', k, flush=True)
-        for scheme, setup in (('day', day), ('night', night)):
-            for o in list(bpy.data.objects):
-                if o.type == 'LIGHT' or o.visible_diffuse is False: bpy.data.objects.remove(o)
-            setup()
-            for k, (w, h) in size.items(): np.save(f'{out}/{k}-{scheme}.npy', shoot(O[k], image(k + scheme, int(w * q), int(h * q)), {'DIRECT', 'INDIRECT'}, max(27, int(64 * q))).astype(np.float16)); print(scheme, k, flush=True)
-        # one mesh per finish, all on the same atlas
-        kinds = {}; bpy.ops.object.select_all(action='DESELECT'); props.select_set(True); bpy.context.view_layer.objects.active = props; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='MATERIAL'); bpy.ops.object.mode_set(mode='OBJECT')
-        for o in list(bpy.context.selected_objects): kinds.setdefault(o.material_slots[o.data.polygons[0].material_index].material['kind'], []).append(o)
-        done = [join(v, k) for k, v in kinds.items()]; pn = join(pencil(), 'pencil'); paint(pn)
-        export(f'{out}/desk.glb', done + [O[k] for k in ('desk', 'page_l', 'page_r', 'screen', 'calendar')]); export(f'{out}/pencil.glb', [pn]); print('done', flush=True)
+        bake_all(O, out, float(sys.argv[3]) if len(sys.argv) > 3 else 1, dict(props=(2048, 2048), desk=(2048, 1024), page_l=(384, 512), page_r=(384, 512), calendar=(256, 128)), day, night, ('desk', 'page_l', 'page_r', 'screen', 'calendar'))
+        pn = join(pencil(), 'pencil'); paint(pn); export(f'{out}/pencil.glb', [pn])

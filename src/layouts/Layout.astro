@@ -1,166 +1,19 @@
 ---
-import Arrow from "../components/Arrow.astro";
-import "@fontsource-variable/onest";
-import "../styles/portfolio.css";
-import SpeedInsights from "@vercel/speed-insights/astro";
-interface Props {
-  title: string;
-  description?: string;
-  published?: Date;
-  lang?: string;
-  missing?: boolean;
-}
-const {
-  title,
-  description = "Facundo Rossi, bilingual operations and data analyst in Buenos Aires. Explore Meranto, Angel’s Kitchen, technical writing and work experience.",
-  published,
-  lang = "en",
-  missing,
-} = Astro.props;
-const url = new URL(Astro.url.pathname, Astro.site).href;
-const image = new URL("/portfolio.jpg", Astro.site).href;
-const github = "https://github.com/facur3";
-const linkedin = "https://www.linkedin.com/in/facur3/";
-const person = {
-  "@type": "Person",
-  name: "Facundo Rossi",
-  url: Astro.site?.href,
-  sameAs: [github, linkedin],
-  jobTitle: "Bordereaux Processor",
-};
-const schema = {
-  "@context": "https://schema.org",
-  url,
-  description,
-  ...(published
-    ? {
-        "@type": "BlogPosting",
-        headline: title,
-        author: person,
-        datePublished: published.toISOString(),
-        inLanguage: lang,
-        image,
-      }
-    : Astro.url.pathname === "/"
-      ? { "@type": "ProfilePage", mainEntity: person }
-      : { "@type": "Blog", name: title, author: person }),
-};
+import Bar from "../components/Bar.astro";
+import Foot from "../components/Foot.astro";
+import Head from "../components/Head.astro";
+import { copy } from "../desk/copy";
+interface Props { title: string; description?: string; published?: Date; lang?: string; missing?: boolean }
+const { title, description = copy.en.description, published, lang = "en", missing } = Astro.props;
+const t = lang === "es" ? copy.es : copy.en;
 ---
 
 <!doctype html>
 <html lang={lang}>
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    {missing ? (
-      <meta name="robots" content="noindex" />
-    ) : (
-      <link rel="canonical" href={url} />
-    )}
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content={published ? "article" : "website"} />
-    <meta property="og:url" content={url} />
-    <meta property="og:image" content={image} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/mark.svg" />
-    {!missing && (
-      <script
-        is:inline
-        type="application/ld+json"
-        set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")}
-      />
-    )}
-    <script is:inline>
-      try {
-        document.documentElement.classList.toggle(
-          "dark",
-          (localStorage.getItem("theme") ||
-            (matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light")) === "dark",
-        );
-      } catch {}
-    </script>
-    <SpeedInsights />
-  </head>
-  <body id="top">
-    <a href="#main" class="skip">
-      Skip to content
-    </a>
-    <header class="mast" lang="en">
-      <nav class="wrap">
-        <a class="logo" href="/#top" aria-label="Facundo Rossi home">
-          <img src="/mark.svg" alt="" width="32" height="32" />
-          FR
-        </a>
-        <a href="/#projects">Work</a>
-        <a href="/#experience">About</a>
-        <a
-          href="/blog/"
-          aria-current={Astro.url.pathname === "/blog/" ? "page" : undefined}
-        >
-          Blog
-        </a>
-        <button id="theme" aria-label="Toggle dark mode">
-          <svg
-            viewBox="0 0 24 24"
-            width="19"
-            height="19"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
-          </svg>
-        </button>
-        <a class="contact-link" href="/#contact">
-          Contact <Arrow/>
-        </a>
-      </nav>
-      <div id="progress"></div>
-    </header>
-    <main id="main">
-      <slot />
-    </main>
-    <footer class="wrap" lang="en">
-      <span>© {new Date().getUTCFullYear()} Facundo Rossi</span>
-      <a href={github}>GitHub <Arrow/></a>
-      <a href={linkedin}>LinkedIn <Arrow/></a>
-      <a href="#top">Back to top <Arrow kind="up"/></a>
-    </footer>
-    <script>
-      const toggle = document.querySelector("#theme")!;
-      const root = document.documentElement;
-      const sync = () =>
-        toggle.setAttribute(
-          "aria-pressed",
-          String(root.classList.contains("dark")),
-        );
-      sync();
-      toggle.addEventListener("click", () => {
-        root.classList.toggle("dark");
-        sync();
-        try {
-          localStorage.setItem(
-            "theme",
-            root.classList.contains("dark") ? "dark" : "light",
-          );
-        } catch {}
-      });
-      const bar = document.getElementById("progress")!;
-      function update() {
-        bar.style.transform =
-          "scaleX(" +
-          scrollY / Math.max(1, root.scrollHeight - innerHeight) +
-          ")";
-      }
-      addEventListener("scroll", update, { passive: true });
-      addEventListener("resize", update);
-      update();
-    </script>
+  <head><Head {title} {description} {published} {lang} {missing} /></head>
+  <body class="plain">
+    <Bar {t} home={lang === "es" ? "/es/" : "/"} />
+    <main id="start" tabindex="-1"><slot /></main>
+    <Foot back={lang === "es" ? "Volver arriba" : "Back to top"} />
   </body>
 </html>

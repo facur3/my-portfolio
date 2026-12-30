@@ -1,4 +1,4 @@
-"""Bakes to what the page downloads. python pack.py bake/ ../../public/desk
+"""Bakes to what the page downloads. python pack.py bake/ ../../public/desk   (and bake-town/ ../../public/desk/town)
 Meshes: quantized, delta-coded and gzipped, read by the browser's own DecompressionStream (format shared with Meranto's site).
 Light: irradiance without colour, stored as (L / 4)^(1/2.2) so day and night can cross-fade over the same colour map."""
 import sys, os, json, struct, gzip
@@ -62,9 +62,12 @@ def calm(a, size=5, by=.10):
     for _ in range(3): m = np.stack([cv2.medianBlur(a[..., c].copy(), size) for c in range(3)], -1); a = np.where((np.abs(a - m) > by * m + .002).any(-1, keepdims=True), m, a)
     return a
 load = lambda n: np.load(f'{src}/{n}.npy').astype(np.float32)
-pack(f'{src}/desk.glb', 'desk'); pack(f'{src}/pencil.glb', 'pencil')
+have = lambda n: os.path.exists(f'{src}/{n}')
+pack(f'{src}/desk.glb', 'desk')
+if have('pencil.glb'): pack(f'{src}/pencil.glb', 'pencil')
 for k in ('props', 'desk'): save(f'{k}-color', srgb(fill(load(f'{k}-color'))), (('', 1), ('-s', 2)), 78)
 for scheme in ('day', 'night'):
     for k in ('props', 'desk', 'page_l', 'page_r', 'calendar'):
+        if not have(f'{k}-{scheme}.npy'): continue
         a = np.clip(fill(load(f'{k}-{scheme}')), 0, 8); a = a if scheme == 'day' else calm(a.astype(np.float32)) if k == 'desk' else calm(a.astype(np.float32), 3, .35); print(k, scheme, 'light p50 %.2f p99 %.2f' % tuple(np.percentile(a, (50, 99)))); e = (a / 4) ** (1 / 2.2)
         e = cv2.bilateralFilter(np.clip(e, 0, 1.2).astype(np.float32), 9, .07, 3.5) if k != 'props' else cv2.bilateralFilter(np.clip(e, 0, 1.2).astype(np.float32), 5, .06, 1.6); save(f'{k}-{scheme}', e, (('', 1),), 82 if k == 'props' else 86)

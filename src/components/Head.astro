@@ -1,0 +1,39 @@
+---
+/** What every page declares: identity, sharing, structured data and the theme before first paint. */
+import "@fontsource-variable/besley";
+import "@fontsource-variable/schibsted-grotesk";
+import "../styles/desk.css";
+import SpeedInsights from "@vercel/speed-insights/astro";
+interface Props { title: string; description: string; lang?: string; published?: Date; missing?: boolean; profile?: boolean; alternates?: Record<string, string> }
+const { title, description, lang = "en", published, missing, profile, alternates } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href, image = new URL("/og.jpg", Astro.site).href;
+const person = { "@type": "Person", name: "Facundo Rossi", url: Astro.site?.href, sameAs: ["https://github.com/facur3", "https://www.linkedin.com/in/facur3/"], jobTitle: "Bordereaux Processor", affiliation: { "@type": "CollegeOrUniversity", name: "Universidad de Buenos Aires" } };
+const schema = { "@context": "https://schema.org", url, description, inLanguage: lang, ...(published ? { "@type": "BlogPosting", headline: title, author: person, datePublished: published.toISOString(), image } : profile ? { "@type": "ProfilePage", mainEntity: person } : { "@type": "Blog", name: title, author: person }) };
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="description" content={description} />
+{missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+{Object.entries(alternates ?? {}).map(([l, path]) => <link rel="alternate" hreflang={l} href={new URL(path, Astro.site).href} />)}
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={published ? "article" : "website"} />
+<meta property="og:locale" content={lang === "es" ? "es_AR" : "en_US"} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#f7f3e8" />
+<link rel="icon" href="/mark.svg" />
+{!missing && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")} />}
+<script is:inline>
+  (() => {
+    let theme;
+    try { theme = localStorage.getItem("theme"); } catch {}
+    document.documentElement.classList.toggle("night", theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+  })();
+</script>
+<SpeedInsights />

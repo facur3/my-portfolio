@@ -3,6 +3,7 @@ import type { APIRoute } from "astro";
 export const GET: APIRoute = async ({ site }) => {
   const urls = [
     "/",
+    "/es/",
     "/blog/",
     ...(await getCollection("blog")).map((post) => "/blog/" + post.slug + "/"),
   ];

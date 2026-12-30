@@ -41,7 +41,7 @@ class Nodes:
     def noise(s, scale, detail=5, vec=None, dist=0):
         n = s.add('TexNoise', Scale=scale, Detail=detail, Distortion=dist); s.to(vec or s.coord(), n.inputs['Vector']); return n.outputs[0]
 
-def material(name, color, kind='matte', rough=.7, tex=None, emit=0):
+def material(name, color=None, kind='matte', rough=.7, tex=None, emit=0):
     if name in MATS: return MATS[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; n = Nodes(m); c = lin(color); m['kind'] = kind
     n.b.inputs['Base Color'].default_value = (*c, 1); n.b.inputs['Roughness'].default_value = rough

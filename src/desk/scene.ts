@@ -2,48 +2,12 @@ import { BufferAttribute, BufferGeometry, CatmullRomCurve3, DoubleSide, Group, M
 import { loadPack, loadTexture } from "./meranto/pack.js";
 import { makePurse } from "./meranto/purse.js";
 import { shared } from "./meranto/felt.js";
+import { makeTown, type Town } from "./town";
+import { LIGHT, SUN, baked, clamp, mat, mix, smooth, smoother, span, uNight } from "./light";
 import { CAL, NOTE, SPREAD, calendar, note, receipt, ruled, sheet, stockLeft, stockRight, table, tableRows, transcribe, type Words } from "./ink";
 
 const PAGE_W = 2.25, PAGE_H = 3.1, THICK = 0.2, PX = PAGE_W / SPREAD.page;
 const pageY = (x: number) => 0.065 + THICK * (1 - Math.exp(-x / 0.11)) + 0.045 * Math.sin(Math.PI * Math.min(1, x / PAGE_W));
-const SUN = new Vector3(-6.2, 5.6, -3.4).normalize();
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const smooth = (k: number) => k * k * (3 - 2 * k);
-const smoother = (k: number) => k * k * k * (k * (k * 6 - 15) + 10);
-/** Where `t` stands between a and b, eased. */
-const span = (t: number, a: number, b: number, ease = smooth) => ease(clamp((t - a) / (b - a)));
-
-const LIGHT = /* glsl */ `
-uniform float uNight;
-vec3 lit(sampler2D day, sampler2D night, vec2 uv) {
-  vec3 d = pow(texture2D(day, uv).rgb, vec3(2.2)) * 4., n = pow(texture2D(night, uv).rgb, vec3(2.2)) * 4. * 1.5;
-  return mix(d, n, uNight);
-}
-vec3 develop(vec3 c) {
-  c = mix(c, vec3(.72) + .28 * (1. - exp(-(c - .72) / .28)), step(.72, c));
-  return pow(max(c, 0.), vec3(1. / 2.2));
-}`;
-const BASIC = /* glsl */ `varying vec2 vUv; varying vec3 vN, vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
-type U = Record<string, { value: unknown }>;
-const uNight = shared.uNight as { value: number };
-const mat = (uniforms: U, fragmentShader: string, more: object = {}, vertexShader = BASIC) => new ShaderMaterial({ uniforms: { uNight, ...uniforms }, vertexShader, fragmentShader, ...more });
-
-function baked(color: Texture, day: Texture, night: Texture, finish: "matte" | "gloss" | "metal") {
-  return mat({ uMap: { value: color }, uDay: { value: day }, uDark: { value: night }, uSun: { value: SUN } }, /* glsl */ `
-  uniform sampler2D uMap, uDay, uDark; uniform vec3 uSun; varying vec2 vUv; varying vec3 vN, vW; ${LIGHT}
-  void main() {
-    vec3 l = lit(uDay, uDark, vUv), c = pow(texture2D(uMap, vUv).rgb, vec3(2.2));
-    ${finish === "matte" ? "" : /* glsl */ `
-    vec3 n = normalize(vN), v = normalize(cameraPosition - vW), r = reflect(-v, n); float lum = dot(l, vec3(.3, .6, .1));
-    vec3 key = mix(uSun, normalize(vec3(-.5, .7, -.45)), uNight);
-    float glint = smoothstep(.86, .985, dot(r, key)), room = smoothstep(-.1, 1., r.y), edge = pow(1. - max(dot(n, v), 0.), 4.);`}
-    ${finish === "metal" ? "l *= .35 + 1.5 * room * room + 3. * glint;" : ""}
-    c *= l;
-    ${finish === "gloss" ? "c += lum * (.30 * glint + .10 * edge * room);" : ""}
-    gl_FragColor = vec4(develop(c), 1.);
-  }`);
-}
 /** Paper: ruled stock, ink that is written as `uInk` grows, light from the page underneath. */
 const PAPER = /* glsl */ `
 uniform sampler2D uRuled, uInkMap, uWool; uniform float uInk, uRows;
@@ -67,11 +31,26 @@ const KEYS: { t: number; at: number[]; to: number[]; wide: number[]; tall: numbe
   { t: 3.08, at: [9.9, 4.7, 6.0], to: [10.0, 0.75, 0.6], wide: [0.18, 0], tall: [0, -0.2] },
   { t: 3.6, at: [10.3, 5.2, 5.6], to: [10.05, 0.2, 0.75], wide: [0.18, 0], tall: [0, -0.2] },
   { t: 4.06, at: [11.2, 3.5, 6.2], to: [11.6, 0.95, -0.9], wide: [-0.16, 0], tall: [0, -0.2] },
-  { t: 5, at: [11.6, 2.7, 5.9], to: [11.9, 0.95, -1.3], wide: [-0.18, 0], tall: [0, -0.2] },
+  { t: 4.64, at: [11.6, 2.7, 5.9], to: [11.9, 0.95, -1.3], wide: [-0.18, 0], tall: [0, -0.2] },
+  { t: 4.92, at: [15.6, 4.2, 7.4], to: [16.1, 1.3, -1.0], wide: [0, 0], tall: [0, -0.16] },
+  { t: 5.2, at: [20.7, 3.7, 5.5], to: [21.5, 1.2, -1.4], wide: [0.17, 0.02], tall: [0, -0.19] },
+  { t: 5.66, at: [21.6, 3.1, 4.7], to: [21.8, 1.25, -1.3], wide: [0.17, 0.02], tall: [0, -0.19] },
+  { t: 5.93, at: [25.3, 4.2, 7.2], to: [25.5, 1.4, -1.0], wide: [0, 0], tall: [0, -0.18] },
+  { t: 6.2, at: [28.3, 3.0, 7.0], to: [29.0, 1.5, -1.4], wide: [-0.17, 0.03], tall: [0, -0.2] },
+  { t: 6.68, at: [29.5, 2.6, 6.2], to: [29.2, 1.45, -1.4], wide: [-0.17, 0.03], tall: [0, -0.2] },
+  { t: 6.93, at: [33.0, 4.4, 7.4], to: [33.3, 1.2, -0.7], wide: [0, 0], tall: [0, -0.18] },
+  { t: 7.2, at: [36.8, 5.2, 7.0], to: [37.6, 0.6, -0.3], wide: [0.15, 0.02], tall: [0, -0.2] },
+  { t: 7.66, at: [37.4, 5.6, 6.0], to: [38.0, 0.45, 0.0], wide: [0.15, 0.02], tall: [0, -0.2] },
+  { t: 8.1, at: [40.2, 4.9, 6.8], to: [40.4, 0.9, -0.4], wide: [-0.1, 0], tall: [0, -0.18] },
+  { t: 8.55, at: [41.0, 4.6, 6.6], to: [41.3, 1.0, -0.5], wide: [-0.17, 0], tall: [0, -0.2] },
+  { t: 9, at: [41.0, 4.3, 6.8], to: [41.2, 1.2, -0.7], wide: [-0.17, 0], tall: [0, -0.2] },
 ];
 const PURSE = new Vector3(12.0, 0, -1.55);
 
-export interface Options { canvas: HTMLCanvasElement; spread: HTMLElement; words: Words; time: () => number; night: () => boolean; base: string; still?: boolean; onReady: () => void; onLost: () => void }
+export interface Options { canvas: HTMLCanvasElement; spread: HTMLElement; words: Words; time: () => number; night: () => boolean; base: string; still?: boolean; onReady: () => void; onLost: () => void; onAll?: () => void }
+
+/** The near edge of both desks. */
+const FRONT = 5.2;
 
 export async function mount(o: Options) {
   const renderer = new WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: o.still });
@@ -87,25 +66,28 @@ export async function mount(o: Options) {
   ] as Promise<any>[]);
   shared.uWool.value = wool;
   const scene = new Scene(), camera = new PerspectiveCamera(31, 1, 0.1, 60);
-  const add = (g: BufferGeometry, m: ShaderMaterial, order = 0) => { const x = new Mesh(g, m); x.renderOrder = order; x.frustumCulled = false; scene.add(x); return x; };
+  const near = new Group();                                                       // this end of the desk
+  scene.add(near);
+  const add = (g: BufferGeometry, m: ShaderMaterial, order = 0) => { const x = new Mesh(g, m); x.renderOrder = order; x.frustumCulled = false; near.add(x); return x; };
 
   // what never moves
   const finish = { matte: baked(propsC, propsD, propsN, "matte"), gloss: baked(propsC, propsD, propsN, "gloss"), metal: baked(propsC, propsD, propsN, "metal") };
   for (const [name, m] of Object.entries(mesh) as [string, Mesh][]) { const k = name.split(".")[0] as keyof typeof finish; if (finish[k]) add(m.geometry, finish[k]); }
-  add(mesh.desk.geometry, baked(deskC, deskD, deskN, "matte"));
+  add(mesh.desk.geometry, baked(deskC, deskD, deskN, "matte", 17));
 
   // the corner of the room, with the window's light falling on it
   const wall = (g: BufferGeometry) => add(g, mat({ uWool: { value: wool } }, /* glsl */ `uniform sampler2D uWool; uniform float uNight; varying vec3 vN, vW;
   float bar(float v, float a, float b, float s) { return smoothstep(a - s, a + s, v) * (1. - smoothstep(b - s, b + s, v)); }
   void main() {
-    bool side = vN.x < -.5; float along = side ? 17. - vW.z * .9 : vW.x, up = vW.y; float fall = up + (along - 9.) * .42;
+    bool side = abs(vN.x) > .5; float along = side ? 17. - vW.z * .9 : vW.x > 22. ? mod(vW.x - 22., 13.) + 7.5 : vW.x, up = vW.y; float fall = up + (along - 9.) * .42;
     float w = bar(along, 9.6, 12.2, .22) + bar(along, 12.7, 15.4, .22); w *= bar(fall, 1.3, 3.5, .22) + bar(fall, 3.9, 6.3, .22);
     vec3 day = mix(vec3(.50, .47, .43), vec3(.61, .60, .58), smoothstep(0., 6., up)) * (side ? .86 : 1.) + vec3(.46, .36, .22) * w;
     vec3 dark = vec3(.030, .036, .075) + vec3(.34, .20, .09) * exp(-length(vec2((along - 12.8) * .30, (up - 2.6) * .55))) * (side ? .3 : 1.);
     vec3 c = mix(day, dark, uNight) * mix(.62, 1., smoothstep(0., .9, up)) * (1. + (texture2D(uWool, vec2(along, up) * .35).r - .5) * .07);
     gl_FragColor = vec4(pow(c, vec3(1. / 2.2)), 1.);
   }`));
-  wall(new PlaneGeometry(60, 14).translate(-13, 7, -7.8)); wall(new PlaneGeometry(40, 14).rotateY(-Math.PI / 2).translate(17, 7, 12.2)); wall(new PlaneGeometry(40, 14).rotateY(Math.PI / 2).translate(-9, 7, 12.2));
+  const room = new Group(), wallIn = (g: BufferGeometry) => room.add(wall(g)); scene.add(room);
+  wallIn(new PlaneGeometry(100, 14).translate(5, 7, -7.8)); wallIn(new PlaneGeometry(40, 14).rotateY(-Math.PI / 2).translate(45, 7, 12.2)); const corner = wall(new PlaneGeometry(40, 14).rotateY(-Math.PI / 2).translate(17, 7, 12.2)); wall(new PlaneGeometry(40, 14).rotateY(Math.PI / 2).translate(-9, 7, 12.2));
 
   // the notebook
   const scale = small ? 1.4 : 2, W = SPREAD.page, H = SPREAD.h;
@@ -181,7 +163,7 @@ export async function mount(o: Options) {
 
   // the pencil
   const pencil = new Mesh(pen.pencil.geometry, mat({ uSun: { value: SUN } }, /* glsl */ `uniform vec3 uSun; uniform float uNight; varying vec3 vC, vN, vW; void main() { vec3 n = normalize(vN), v = normalize(cameraPosition - vW); vec3 c = pow(vC, vec3(2.2)) * mix(vec3(1.5, 1.38, 1.2), vec3(.72, .5, .33), uNight) * (.42 + .75 * max(dot(n, uSun), 0.)); c += .22 * smoothstep(.8, 1., dot(reflect(-v, n), uSun)); gl_FragColor = vec4(pow(min(c, 1.), vec3(1. / 2.2)), 1.); }`, {}, /* glsl */ `attribute vec3 aDay; varying vec3 vC, vN, vW; void main() { vC = aDay; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`));
-  pencil.frustumCulled = false; scene.add(pencil);
+  pencil.frustumCulled = false; near.add(pencil);
   const pencilShade = shade();
 
   // the note that becomes a receipt: three strips that travel as one until the months ask for them
@@ -206,12 +188,12 @@ export async function mount(o: Options) {
     m.frustumCulled = false; m.renderOrder = 2; trip.add(m);
     return m;
   });
-  scene.add(trip);
+  near.add(trip);
   const stripShade = strips.map(shade);
 
   // Meranto's purse, the real one
   const purse = makePurse(purseParts, skin, { shells: small ? 6 : 9 }), PS = 0.44;
-  purse.root.scale.setScalar(PS); purse.root.position.copy(PURSE); purse.root.rotation.y = -0.12; scene.add(purse.root);
+  purse.root.scale.setScalar(PS); purse.root.position.copy(PURSE); purse.root.rotation.y = -0.12; near.add(purse.root);
   const purseShade = [shade(), shade()];
   purseShade[0].position.set(PURSE.x + 0.05, 0.012, PURSE.z + 0.05); purseShade[0].scale.set(2.95, 1, 2.1); dim(purseShade[0], 0.72, 0.8);
   purseShade[1].position.set(PURSE.x + 0.95, 0.011, PURSE.z + 0.55); purseShade[1].scale.set(3.6, 1, 2.0); purseShade[1].rotation.y = -0.5; dim(purseShade[1], 0.4, 1);
@@ -219,6 +201,13 @@ export async function mount(o: Options) {
   // steam over the mug
   const steam = add(new PlaneGeometry(0.75, 1.5, 1, 1), mat({ uTime: shared.uTime, uWool: { value: wool } }, /* glsl */ `uniform sampler2D uWool; uniform float uTime, uNight; varying vec2 vUv; void main() { vec2 p = vUv; float drift = sin(p.y * 5. - uTime * .7) * .10 * p.y; float a = texture2D(uWool, vec2(p.x * .22 + drift * .4, p.y * .16 - uTime * .035)).r; float body = smoothstep(.5, .0, abs(p.x - .5 + drift)) * smoothstep(0., .25, p.y) * smoothstep(1., .35, p.y); gl_FragColor = vec4(vec3(1., .98, .95), smoothstep(.42, .75, a) * body * mix(.34, .16, uNight)); }`, { transparent: true, depthWrite: false }), 4);
   steam.position.set(3.35, 1.62, -1.65);
+
+  // the front of the desk, for the tall windows that see past its edge
+  room.add(new Mesh(new PlaneGeometry(60, 9).translate(18, -4.5, FRONT), mat({}, /* glsl */ `uniform float uNight; varying vec3 vW; void main() { float g = smoothstep(-.05, -.09, vW.y); vec3 c = mix(vec3(.42, .27, .16), vec3(.17, .10, .055) * mix(1., .35, smoothstep(-.1, -5., vW.y)), g); c *= mix(vec3(1.), vec3(.30, .27, .34), uNight); gl_FragColor = vec4(pow(c * .62, vec3(1. / 2.2)), 1.); }`)));
+
+  // the far end arrives once the near one is drawn; until then the room ends at the corner
+  let town: Town | null = null;
+  const loadTown = () => makeTown({ base: o.base, words: o.words, small, aniso, wool, tex, steam, still: !!o.still, dim, shade: () => { const m = shade(); near.remove(m); return m; } }).then((t) => { town = t; scene.add(t.group); for (const m of t.loose) t.group.add(m); corner.visible = false; dirty = true; o.onAll?.(); }).catch((e) => console.warn("The far end of the desk did not load:", e));
 
   // the camera's path
   // cubic through every key in story time, so speed carries across keys instead of stopping at each one
@@ -234,6 +223,9 @@ export async function mount(o: Options) {
     return out;
   };
   const pAt = [0, 0, 0], pTo = [0, 0, 0], pOff = [0, 0];
+  // free roaming: the camera leaves the story, looks down on the desk and goes where it is dragged
+  let exploring = false, roam = 0, step = 0; const place = new Vector2(0.4, -0.6), goalAt = new Vector2(0.4, -0.6);
+  const go = (x: number, z: number) => goalAt.set(clamp(x, -4.5, 42.5), clamp(z, -2.6, tall ? 0.7 : 1.3));
   const look = new Vector3(), eye = new Vector3(), away = new Vector3(), px = new Vector2(), pointer = new Vector2();
   let vw = 1, vh = 1, tall = false;
   const M = new Matrix4(), VP = new Matrix4(), PL = new Matrix4();
@@ -245,11 +237,13 @@ export async function mount(o: Options) {
     if (chase) { fly.getPoint(span(T, 2.47, 3.06, smoother), away); const dx = (away.x - (tall ? 0 : 0.35) - look.x) * chase; look.x += dx; eye.x += dx; }
     let [ox, oy] = track(T, (k) => (tall ? k.tall : k.wide), pOff);
     // the opening frames the whole spread on a wide screen and the right-hand page on a tall one
+    roam = o.still ? +exploring : Math.abs(+exploring - roam) < 0.001 ? +exploring : mix(roam, +exploring, 1 - Math.exp(-step * 4.5));
     const aspect = vw / vh, open = 1 - span(T, 0.2, 1);
     let dist = 1;
-    if (tall) { dist = mix(mix(1.3, 1.12, span(T, 1.8, 2.2)), Math.max(0.6, 0.84 * (0.4615 / aspect)), open); look.x += 0.93 * open; look.z += 0.18 * open; eye.x += 0.86 * open; eye.z += 0.18 * open; if (T > 2.9) dist = mix(dist, 1.42, span(T, 2.7, 3.1)); if (T > 3.8) dist = mix(dist, 1.42, span(T, 3.8, 4.2)); }
+    if (tall) { dist = mix(mix(1.3, 1.12, span(T, 1.8, 2.2)), Math.max(0.6, 0.84 * (0.4615 / aspect)), open); look.x += 0.93 * open; look.z += 0.18 * open; eye.x += 0.86 * open; eye.z += 0.18 * open; if (T > 2.9) dist = mix(dist, 1.42, span(T, 2.7, 3.1)); if (T > 8) look.x -= 0.95 * span(T, 8.2, 8.7), eye.x -= 0.95 * span(T, 8.2, 8.7); if (T > 3.8) dist = mix(dist, 1.42, span(T, 3.8, 4.2)); if (T > 4.7) dist = mix(mix(1.42, 1.95, span(T, 4.8, 5.2)), 1.72, span(T, 6.9, 7.2)) * Math.max(0.72, Math.min(1.1, 0.48 / aspect)); }
     else dist = mix(Math.max(1, 1.45 / aspect), Math.max(0.76, 1.23 / aspect), open);
     away.copy(eye).sub(look).multiplyScalar(dist); eye.copy(look).add(away);
+    if (roam > 0) { const k = smooth(roam), far = tall ? 1.35 : 1; place.lerp(goalAt, 1 - Math.exp(-step * 9)); look.lerp(v1.set(place.x, mix(0.1, 0.85, span(place.x, 4, 12)), place.y), k); eye.lerp(v1.set(place.x, mix(7.0, 4.6, span(place.x, 4, 12)) * far, place.y + mix(6.6, 7.9, span(place.x, 4, 12)) * far), k); ox *= 1 - k; oy *= 1 - k; }
     const sway = o.still ? 0 : 1;
     eye.x += px.x * 0.16 * sway; eye.y += px.y * 0.10 * sway;
     camera.position.copy(eye); camera.lookAt(look);
@@ -257,7 +251,8 @@ export async function mount(o: Options) {
   }
   /** Lays the live HTML exactly over the drawn page: the same matrices, handed to CSS. */
   function register(T: number) {
-    const on = T < 0.24;
+    const on = T < 0.24 && roam < 0.02;
+    o.spread.style.visibility = T < 0.24 ? "" : "hidden";
     o.spread.style.pointerEvents = on ? "" : "none";
     if (!on) return;
     VP.set(vw / 2, 0, 0, vw / 2, 0, -vh / 2, 0, vh / 2, 0, 0, 1, 0, 0, 0, 0, 1);
@@ -272,9 +267,15 @@ export async function mount(o: Options) {
   const START = onPage(NOTE.x + NOTE.w / 2, NOTE.y + NOTE.h / 2, new Vector3()); START.y += 0.012;
   const fly = new CatmullRomCurve3([START, new Vector3(2.1, 1.35, 0.6), new Vector3(5.4, 2.0, 0.35), new Vector3(8.6, 1.75, 0.3), new Vector3(10.0, 1.32, 0.55)]);
   const cell = (i: number, out: Vector3) => out.set(8.8 + 1.2 * i, 0.10, 1.25);
+  /** While roaming, the sheet keeps the visitor company: an order by the kitchen, a boat at sea, a sum at the mine. */
+  const STOPS = [[12, 4.6], [21.6, 5.64], [29, 6.42], [36.8, 7.62], [41.5, 9]];
+  const strolled = (x: number) => { let i = 0; while (i < STOPS.length - 2 && x > STOPS[i + 1][0]) i++; const [a, b] = [STOPS[i], STOPS[i + 1]]; return mix(a[1], b[1], clamp((x - a[0]) / (b[0] - a[0]))); };
+  let poke = 0;
   const lay = new Quaternion(), purseLook = new Vector2();
 
   function pose(T: number, time: number, dt: number) {
+    near.visible = T < 5.8 || roam > 0; if (town) { town.group.visible = T > 3.4 || roam > 0; if (town.group.visible) town.pose(roam > 0.5 ? strolled(place.x) : T, time); }
+    if (!near.visible) return;
     turn(span(T, 0.26, 0.98, (k) => k));
     ink.value = span(T, 1.02, 1.64, (k) => k);
     wrote.value = span(T, 2.0, 2.24, (k) => k); trace.value = span(T, 2.26, 2.44, (k) => k);
@@ -315,9 +316,9 @@ export async function mount(o: Options) {
         sh.position.set(m.position.x + (hgt - ground) * 0.75, ground, m.position.z + (hgt - ground) * 0.42); sh.scale.set(TW * (1.02 + hgt * 0.22), 1, (TH / 3) * mix(1.05, 0.95, k) * (1 + hgt * 0.5)); dim(sh, (0.62 / (1 + hgt * 1.3)) * air * (1 - g), clamp(0.12 + hgt * 0.5));
       });
     }
-    const opening = span(T, 3.72, 4.0) * (1 - span(T, 4.3, 4.44)), happy = span(T, 4.44, 4.5);
+    const opening = span(T, 3.72, 4.0) * (1 - span(T, 4.3, 4.44)) + span(T, 4.62, 4.7) * (1 - span(T, 4.84, 4.94)), happy = Math.max(span(T, 4.44, 4.5), poke > 0 ? 1 : 0); poke = Math.max(0, poke - dt);
     purseLook.set(clamp((strips[1].position.x - PURSE.x) * 0.6, -1, 1), clamp((strips[1].position.y - 1) * 0.8, -1, 1));
-    if (T > 2.4) purse.live(time, dt, { opening, wants: trip.visible ? purseLook : null, happy: happy * (1 - span(T, 4.8, 4.9)), squash: Math.sin(Math.PI * span(T, 4.3, 4.5, (k) => k)) });
+    if (T > 2.4 || roam > 0) purse.live(time, dt, { opening, wants: trip.visible ? purseLook : null, happy: happy * (1 - span(T, 4.6, 4.64)), squash: Math.sin(Math.PI * span(T, 4.3, 4.5, (k) => k)) + (poke > 0 ? Math.sin(poke * 14) * poke : 0) });
   }
 
   function resize() {
@@ -339,7 +340,8 @@ export async function mount(o: Options) {
     px.lerp(pointer, 1 - Math.exp(-dt * 4)); shared.uPointer.value.copy(px);
     uNight.value = force ? lamp : Math.abs(lamp - uNight.value) < 0.002 ? lamp : mix(uNight.value, lamp, 1 - Math.exp(-dt * 7));
     // moving: every frame. At rest only the steam, the breath and the paper move, and half the frames are enough.
-    const moving = T !== goal || uNight.value !== lamp || px.distanceToSquared(pointer) > 1e-5 || dirty || force;
+    step = dt;
+    const moving = roam !== +exploring || place.distanceToSquared(goalAt) > 1e-5 || T !== goal || uNight.value !== lamp || px.distanceToSquared(pointer) > 1e-5 || dirty || force;
     clock += dt;
     if (!moving && now - drawn < 30) return;
     if (moving && now - drawn > 0 && !force) { slow = mix(slow, now - drawn, 0.06); if (slow > 30 && ratio > 1) { ratio = Math.max(1, ratio - 0.25); renderer.setPixelRatio(ratio); slow = 0; } }
@@ -348,12 +350,18 @@ export async function mount(o: Options) {
     renderer.render(scene, camera);
   }
   const loop = (now: number) => { if (!running) return; handle = requestAnimationFrame(loop); draw(now); };
-  resize(); reprint(); draw(performance.now(), true); o.onReady(); if (!o.still) handle = requestAnimationFrame(loop);
+  resize(); reprint(); if (o.still && o.time() > 3.4) await loadTown();
+  draw(performance.now(), true); o.onReady(); if (!o.still) loadTown(); if (!o.still) handle = requestAnimationFrame(loop);
   return {
     /** Stops drawing altogether while the story is off screen. */
     rest(off: boolean) { if (off === !running) return; running = !off; cancelAnimationFrame(handle); if (running) { last = performance.now(); handle = requestAnimationFrame(loop); } },
     /** One frame of a given length, for recordings that do not depend on how fast the machine is. */
     step(ms: number) { drawn = last + ms - 16; dirty = true; draw(last + ms); },
     draw: () => draw(performance.now(), true), info: () => ({ ...renderer.info.render, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, ratio, T }), reprint,
+    /** Roaming. `go` sends the camera, `at` says where a point of the desk stands on the screen. */
+    explore(on: boolean) { exploring = on; if (on) { go(eye.x, look.z); place.copy(goalAt); } dirty = true; },
+    go, move: (dx: number, dy: number) => { const k = (2 * Math.tan(0.27) * 9.9 * (tall ? 1.35 : 1)) / vh; go(goalAt.x - dx * k, goalAt.y - dy * k * 1.2); },
+    at(x: number, y: number, z: number) { v1.set(x, y, z).project(camera); return [((v1.x + 1) / 2) * vw, ((1 - v1.y) / 2) * vh, v1.z] as const; },
+    poke: () => { poke = 0.9; }, ready: () => !!town, where: () => goalAt.x,
   };
 }
